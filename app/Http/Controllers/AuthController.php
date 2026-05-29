@@ -31,14 +31,16 @@ class AuthController extends Controller
         // VALIDATION
 
         $request->validate([
+        
+        'name' => 'required',
+        'email' => 'required|email|unique:users',
+        'phone' => 'required',
+        'password' => [
+        'required',
+        'min:6',
+        'regex:/^(?=.*[A-Za-z])(?=.*\d).+$/',
+        'confirmed'],
 
-            'name' => 'required',
-
-            'email' => 'required|email|unique:users,email',
-
-            'phone' => 'required',
-
-            'password' => 'required|min:6',
         ]);
 
         // GET ROLE PELANGGAN

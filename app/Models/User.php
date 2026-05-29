@@ -46,16 +46,29 @@ class User extends Authenticatable
 
     // ================= CHECK PERMISSION =================
 
-    public function hasPermission($permission)
-    {
-        // kalau user tidak punya role
-        if (!$this->role) {
-            return false;
-        }
+public function hasPermission($permission)
+{
+    // ================= ROLE TIDAK ADA =================
 
-        // cek permission
-        return $this->role
-            ->permissions
-            ->contains('name', $permission);
+    if (!$this->role)
+    {
+        return false;
     }
+
+    // ================= ADMIN FULL ACCESS =================
+
+    if ($this->role->name == 'admin')
+    {
+        return true;
+    }
+
+    // ================= CEK PERMISSION =================
+
+    return $this->role
+        ->permissions
+        ->contains(
+            'name',
+            $permission
+        );
+}
 }

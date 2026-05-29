@@ -227,30 +227,70 @@
 
                         <td class="p-5">
 
-                            <div class="flex flex-wrap gap-2">
+                            <div class="flex items-center gap-1.5">
 
-                                <!-- EDIT -->
+                                <!-- ================= EDIT ================= -->
 
-                                <a href="/admin/user/{{ $u->id }}/edit" class="px-4 py-2
-                                    bg-gray-800 text-white
-                                    rounded-xl hover:bg-black
-                                    transition text-sm shadow-sm">
+                                <a href="/admin/user/{{ $u->id }}/edit" class="px-3 py-1.5
+            bg-gray-800 text-white
+            rounded-lg hover:bg-black
+            transition text-xs shadow-sm">
 
                                     Edit
 
                                 </a>
 
-                                <!-- DELETE -->
+                                <!-- ================= DELETE ================= -->
+
+                                @if($u->role && $u->role->name == 'admin')
+
+                                <!-- PROTECTED -->
+
+                                <button disabled title="Admin tidak bisa dihapus" class="group px-3 py-1.5
+            bg-gray-200 text-gray-500
+            rounded-lg
+            cursor-not-allowed
+            opacity-80 text-xs
+            flex items-center gap-1.5
+            transition-all duration-300
+            hover:bg-red-50">
+
+                                    <!-- ICON NORMAL -->
+
+                                    <i class="bi bi-shield-lock-fill
+                group-hover:hidden">
+                                    </i>
+
+                                    <!-- ICON HOVER -->
+
+                                    <i class="bi bi-x-circle-fill
+                hidden group-hover:block
+                text-red-500">
+                                    </i>
+
+                                    <!-- TEXT -->
+
+                                    <span>
+
+                                        Protected
+
+                                    </span>
+
+                                </button>
+
+                                @else
+
+                                <!-- DELETE FORM -->
 
                                 <form action="/admin/user/{{ $u->id }}" method="POST">
 
                                     @csrf
                                     @method('DELETE')
 
-                                    <button onclick="return confirm('Yakin hapus user ini?')" class="px-4 py-2
-                                        bg-red-500 text-white
-                                        rounded-xl hover:bg-red-600
-                                        transition text-sm shadow-sm">
+                                    <button onclick="return confirm('Yakin hapus user ini?')" class="px-3 py-1.5
+                bg-red-500 text-white
+                rounded-lg hover:bg-red-600
+                transition text-xs shadow-sm">
 
                                         Hapus
 
@@ -258,9 +298,12 @@
 
                                 </form>
 
+                                @endif
+
                             </div>
 
                         </td>
+
 
                     </tr>
 
@@ -367,28 +410,71 @@
 
                 </div>
 
+
                 <!-- BUTTON -->
 
                 <div class="grid grid-cols-1 gap-2">
 
-                    <!-- EDIT -->
+                    <!-- ================= EDIT ================= -->
 
-                    <a href="/admin/user/{{ $u->id }}/edit" class="w-full text-center px-4 py-3
-                        bg-gray-900 text-white rounded-2xl">
+                    <a href="/admin/user/{{ $u->id }}/edit" class="w-full text-center px-4 py-2.5
+        bg-gray-900 text-white
+        rounded-xl text-sm
+        hover:bg-black transition">
 
                         Edit
 
                     </a>
 
-                    <!-- DELETE -->
+                    <!-- ================= DELETE ================= -->
+
+                    @if($u->role && $u->role->name == 'admin')
+
+                    <!-- PROTECTED -->
+
+                    <button disabled title="Admin tidak bisa dihapus" class="group w-full px-4 py-2.5
+                bg-gray-200 text-gray-500
+                rounded-xl
+                cursor-not-allowed
+                opacity-80 text-sm
+                flex items-center justify-center gap-2
+                transition-all duration-300
+                hover:bg-red-50">
+
+                        <!-- ICON NORMAL -->
+
+                        <i class="bi bi-shield-lock-fill group-hover:hidden"> </i>
+
+                        <!-- ICON HOVER -->
+
+                        <i class="bi bi-x-circle-fill
+            hidden group-hover:block
+            text-red-500">
+                        </i>
+
+                        <!-- TEXT -->
+
+                        <span>
+
+                            Protected
+
+                        </span>
+
+                    </button>
+
+                    @else
+
+                    <!-- DELETE FORM -->
 
                     <form action="/admin/user/{{ $u->id }}" method="POST">
 
                         @csrf
                         @method('DELETE')
 
-                        <button onclick="return confirm('Yakin hapus user ini?')" class="w-full px-4 py-3
-                            bg-red-500 text-white rounded-2xl">
+                        <button onclick="return confirm('Yakin hapus user ini?')" class="w-full px-4 py-2.5
+            bg-red-500 text-white
+            rounded-xl text-sm
+            hover:bg-red-600 transition">
 
                             Hapus
 
@@ -396,7 +482,11 @@
 
                     </form>
 
+                    @endif
+
                 </div>
+
+
 
             </div>
 

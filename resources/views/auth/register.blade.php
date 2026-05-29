@@ -221,6 +221,50 @@
 
                     </div>
 
+                    <!-- CONFIRM PASSWORD -->
+
+                    <div class="mb-4">
+
+                        <!-- LABEL -->
+
+                        <label class="fw-semibold mb-2">
+
+                            <i class="bi bi-shield-lock-fill text-primary me-2"></i>
+
+                            Konfirmasi Password
+
+                        </label>
+
+                        <!-- INPUT GROUP -->
+
+                        <div class="input-group custom-input-group">
+
+                            <!-- ICON -->
+
+                            <span class="input-group-text">
+
+                                <i class="bi bi-lock"></i>
+
+                            </span>
+
+                            <!-- INPUT -->
+
+                            <input type="password" name="password_confirmation" id="confirmPassword"
+                                placeholder="Ulangi password" class="form-control py-3" required>
+
+                            <!-- EYE -->
+
+                            <span class="input-group-text" onclick="toggleConfirmPassword()" style="cursor:pointer;">
+
+                                <i id="confirmEyeIcon" class="bi bi-eye-fill">
+                                </i>
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
                     <!-- BUTTON -->
 
                     <button class="btn btn-blue register-btn w-100 py-3 rounded-pill fw-semibold mb-4">
@@ -485,6 +529,44 @@ function togglePassword() {
 
     // HIDE PASSWORD
     else {
+        password.type = 'password';
+
+        eyeIcon.classList.remove(
+            'bi-eye-slash-fill'
+        );
+
+        eyeIcon.classList.add(
+            'bi-eye-fill'
+        );
+    }
+}
+
+function toggleConfirmPassword() {
+
+    const password =
+        document.getElementById('confirmPassword');
+
+    const eyeIcon =
+        document.getElementById('confirmEyeIcon');
+
+    // SHOW
+
+    if (password.type === 'password') {
+
+        password.type = 'text';
+
+        eyeIcon.classList.remove(
+            'bi-eye-fill'
+        );
+
+        eyeIcon.classList.add(
+            'bi-eye-slash-fill'
+        );
+    }
+
+    // HIDE
+    else {
+
         password.type = 'password';
 
         eyeIcon.classList.remove(

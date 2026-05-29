@@ -164,16 +164,38 @@ class UserController extends Controller
     }
 
     // =====================
-    // DELETE
-    // =====================
+// DELETE
+// =====================
 
-    public function destroy($id)
-    {
-        User::destroy($id);
+public function destroy($id)
+{
+    // ================= FIND USER =================
+
+    $user = User::with('role')
+        ->findOrFail($id);
+
+    // ================= CEK ROLE ADMIN =================
+
+    if (
+        $user->role &&
+        $user->role->name == 'admin'
+    ) {
 
         return back()->with(
-            'success',
-            'User berhasil dihapus'
+            'error',
+            'Role admin tidak bisa dihapus'
         );
     }
+
+    // ================= DELETE USER =================
+
+    $user->delete();
+
+    // ================= REDIRECT =================
+
+    return back()->with(
+        'success',
+        'User berhasil dihapus'
+    );
+}
 }

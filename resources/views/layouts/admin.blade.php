@@ -499,7 +499,7 @@
 
                 <!-- HOME -->
 
-                <a href="/" class="nav-btn">
+                <a href="#" class="nav-btn">
 
                     Home
 

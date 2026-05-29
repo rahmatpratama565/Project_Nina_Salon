@@ -285,15 +285,29 @@
 
                             <span class="status-badge pending-badge">
 
-                                Pending
+                                <i class="bi bi-hourglass-split me-1"></i>
+
+                                Menunggu
 
                             </span>
 
-                            @elseif($r->status == 'success')
+                            @elseif($r->status == 'approved')
 
                             <span class="status-badge success-badge">
 
-                                Success
+                                <i class="bi bi-check-circle-fill me-1"></i>
+
+                                Diterima
+
+                            </span>
+
+                            @elseif($r->status == 'rejected')
+
+                            <span class="status-badge cancel-badge">
+
+                                <i class="bi bi-x-circle-fill me-1"></i>
+
+                                Ditolak/Full
 
                             </span>
 
@@ -301,7 +315,17 @@
 
                             <span class="status-badge cancel-badge">
 
-                                Cancel
+                                <i class="bi bi-x-circle-fill me-1"></i>
+
+                                Batal
+
+                            </span>
+
+                            @else
+
+                            <span class="status-badge secondary-badge">
+
+                                {{ ucfirst($r->status) }}
 
                             </span>
 

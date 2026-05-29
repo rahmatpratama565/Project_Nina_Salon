@@ -212,6 +212,111 @@
 
                 </p>
 
+                @auth
+
+                @if(Auth::id() == $r->user_id)
+
+                <div class="d-flex gap-2 mt-3">
+
+                    <!-- EDIT BUTTON -->
+
+                    <button class="btn btn-sm btn-warning rounded-pill" data-bs-toggle="collapse"
+                        data-bs-target="#editReview{{ $r->id }}">
+
+                        <i class="bi bi-pencil-fill"></i>
+                        Edit
+
+                    </button>
+
+                    <!-- DELETE -->
+
+                    <form action="/review/{{ $r->id }}" method="POST">
+
+                        @csrf
+                        @method('DELETE')
+
+                        <button onclick="return confirm('Hapus review ini?')"
+                            class="btn btn-sm btn-danger rounded-pill">
+
+                            <i class="bi bi-trash-fill"></i>
+                            Hapus
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+                <!-- EDIT FORM -->
+
+                <div class="collapse mt-4" id="editReview{{ $r->id }}">
+
+                    <form action="/review/{{ $r->id }}" method="POST">
+
+                        @csrf
+                        @method('PUT')
+
+                        <!-- RATING -->
+
+                        <div class="mb-3">
+
+                            <label class="fw-semibold mb-2">
+
+                                Rating
+
+                            </label>
+
+                            <select name="rating" class="form-select">
+
+                                <option value="5" {{ $r->rating == 5 ? 'selected' : '' }}>
+                                    ⭐⭐⭐⭐⭐
+                                </option>
+
+                                <option value="4" {{ $r->rating == 4 ? 'selected' : '' }}>
+                                    ⭐⭐⭐⭐
+                                </option>
+
+                                <option value="3" {{ $r->rating == 3 ? 'selected' : '' }}>
+                                    ⭐⭐⭐
+                                </option>
+
+                                <option value="2" {{ $r->rating == 2 ? 'selected' : '' }}>
+                                    ⭐⭐
+                                </option>
+
+                                <option value="1" {{ $r->rating == 1 ? 'selected' : '' }}>
+                                    ⭐
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <!-- COMMENT -->
+
+                        <div class="mb-3">
+
+                            <textarea name="comment" rows="4" class="form-control">{{ $r->comment }}</textarea>
+
+                        </div>
+
+                        <!-- BUTTON -->
+
+                        <button class="btn btn-blue rounded-pill px-4">
+
+                            <i class="bi bi-check-circle-fill me-2"></i>
+                            Update Review
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+                @endif
+
+                @endauth
+
             </div>
 
         </div>

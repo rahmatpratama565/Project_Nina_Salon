@@ -109,9 +109,9 @@
 
                     <div class="hero-buttons">
 
-                        <a href="/login" class="btn-premium">
+                        <a href="/profile-layanan" class="btn-premium">
 
-                            Explore Service
+                            Explore Profil Layanan
 
                         </a>
                     </div>
@@ -144,7 +144,7 @@
 
                             <h3>
 
-                                4.9★
+                                {{ number_format($services->flatMap->reviews->avg('rating') ?? 0,1) }}★
 
                             </h3>
 
@@ -317,11 +317,10 @@
 
                 @forelse($services as $s)
 
-                <div class="col-md-6 col-xl-4" data-aos="fade-up">
-
+                <div class="col-md-6 col-xl-4 d-flex" data-aos="fade-up">
                     <!-- CARD -->
 
-                    <div class="card border-0 card-3d h-100 service-card">
+                    <div class="card border-0 card-3d service-card w-100">
 
                         <!-- IMAGE -->
 
@@ -329,7 +328,7 @@
 
                             @if($s->image)
 
-                            <img src="{{ asset('storage/'.$s->image) }}" class="w-100 h-100 object-fit-cover">
+                            <img src="{{ asset('storage/'.$s->image) }}" class="service-image">
 
                             @else
 
@@ -654,6 +653,8 @@ body.dark-mode .login-booking-btn:hover {
     display: flex;
 
     align-items: center;
+
+    padding-top: 90px;
 }
 
 /* =========================================================
@@ -751,7 +752,7 @@ body.dark-mode .login-booking-btn:hover {
     min-height: 100vh;
 
     padding:
-        120px 4vw 80px;
+        80px 4vw 40px;
 }
 
 /* =========================================================
@@ -1029,7 +1030,9 @@ body.dark-mode .login-booking-btn:hover {
 
 .stat-card-premium {
 
-    min-width: 180px;
+    width: 100%;
+
+    min-width: 0;
 
     padding: 24px 28px;
 
@@ -1305,6 +1308,272 @@ body.dark-mode .login-booking-btn:hover {
 }
 
 /* =========================================================
+   SERVICE CARD FIX
+========================================================= */
+
+.service-card {
+
+    border-radius: 28px;
+
+    overflow: hidden;
+
+    background: white;
+
+    transition: .4s ease;
+
+    box-shadow:
+        0 10px 35px rgba(0, 0, 0, .10);
+
+    border:
+        1px solid rgba(0, 0, 0, .05);
+}
+
+/* HOVER */
+
+.service-card:hover {
+
+    transform:
+        translateY(-8px);
+
+    box-shadow:
+        0 30px 60px rgba(0, 0, 0, .35);
+}
+
+/* =========================================================
+   IMAGE
+========================================================= */
+
+.service-img {
+
+    position: relative;
+
+    height: 420px;
+
+    overflow: hidden;
+}
+
+/* IMAGE */
+
+.service-image {
+
+    width: 100%;
+
+    height: 100%;
+
+    object-fit: cover;
+
+    object-position: center center;
+
+    transition: transform .6s ease;
+}
+
+/* HOVER IMAGE */
+
+.service-card:hover .service-image {
+
+    transform: scale(1.06);
+}
+
+/* =========================================================
+   OVERLAY
+========================================================= */
+
+.service-overlay {
+
+    position: absolute;
+
+    inset: 0;
+
+    background:
+        linear-gradient(to top,
+            rgba(0, 0, 0, .82),
+            rgba(0, 0, 0, .15),
+            rgba(0, 0, 0, .05));
+}
+
+/* =========================================================
+   CATEGORY BADGE
+========================================================= */
+
+.category-badge {
+
+    background:
+        rgba(0, 0, 0, .65);
+
+    color: white;
+
+    padding: 8px 14px;
+
+    border-radius: 999px;
+
+    font-size: 11px;
+
+    font-weight: 700;
+
+    letter-spacing: .6px;
+
+    text-transform: uppercase;
+
+    backdrop-filter: blur(10px);
+
+    border:
+        1px solid rgba(255, 255, 255, .15);
+
+    box-shadow:
+        0 4px 14px rgba(0, 0, 0, .25);
+}
+
+/* =========================================================
+   FAVORITE BUTTON
+========================================================= */
+
+.favorite-btn {
+
+    width: 42px;
+
+    height: 42px;
+
+    border-radius: 50%;
+
+    background:
+        rgba(255, 255, 255, .15);
+
+    backdrop-filter: blur(12px);
+
+    color: white;
+
+    transition: .35s ease;
+
+    text-decoration: none;
+}
+
+.favorite-btn:hover {
+
+    background:
+        #ec4899;
+
+    color: white;
+
+    transform:
+        scale(1.1);
+}
+
+/* =========================================================
+   RATING
+========================================================= */
+
+.rating-box {
+
+    background:
+        rgba(0, 0, 0, .55);
+
+    color: white;
+
+    padding: 7px 14px;
+
+    border-radius: 999px;
+
+    font-size: 13px;
+
+    font-weight: 600;
+
+    backdrop-filter: blur(10px);
+
+    border:
+        1px solid rgba(255, 255, 255, .08);
+}
+
+/* =========================================================
+   CARD BODY
+========================================================= */
+
+.service-card .card-body {
+
+    padding: 22px;
+}
+
+/* TITLE */
+
+.service-title {
+
+    font-size: 1.2rem;
+
+    color: #1e293b;
+
+    line-height: 1.4;
+
+    min-height: 58px;
+}
+
+/* PRICE */
+
+.price-text {
+
+    color: #f472b6;
+
+    font-size: 1.5rem;
+}
+
+/* ICON */
+
+.service-icon {
+
+    width: 50px;
+
+    height: 50px;
+
+    border-radius: 18px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    background:
+        linear-gradient(135deg,
+            #ec4899,
+            #db2777);
+
+    color: white;
+
+    font-size: 20px;
+
+    box-shadow:
+        0 8px 20px rgba(236, 72, 153, .35);
+}
+
+/* =========================================================
+   DARK MODE
+========================================================= */
+
+body.dark-mode .service-card {
+
+    background:
+        linear-gradient(180deg,
+            #2b0820 0%,
+            #3b0d2c 100%);
+
+    border:
+        1px solid rgba(255, 255, 255, .04);
+}
+
+body.dark-mode .service-title {
+
+    color: white;
+}
+
+body.dark-mode .price-text {
+
+    color: #f9a8d4;
+}
+
+body.dark-mode .service-card small {
+
+    color: rgba(255, 255, 255, .65) !important;
+}
+
+/* =========================================================
    MOBILE
 ========================================================= */
 
@@ -1316,103 +1585,93 @@ body.dark-mode .login-booking-btn:hover {
 
         min-height: auto;
 
-        padding:
-            110px 0 70px;
+        padding: 90px 0 40px;
     }
 
-    /* ROW */
+    /* HERO ROW */
 
     .hero-full-row {
 
         min-height: auto;
 
-        padding:
-            20px 10px;
+        padding: 0 12px;
     }
 
     /* CONTENT */
 
     .hero-content {
 
+        width: 100%;
+
         max-width: 100%;
 
         padding-right: 0;
 
         text-align: center;
+
+        display: flex;
+
+        flex-direction: column;
+
+        align-items: center;
     }
 
     /* BADGE */
 
     .hero-badge {
 
-        margin-inline: auto;
+        margin-bottom: 20px;
 
-        font-size: 13px;
+        font-size: 12px;
 
-        padding:
-            10px 16px;
+        padding: 10px 16px;
     }
 
     /* TITLE */
 
     .hero-title-premium {
 
-        font-size:
-            clamp(42px, 10vw, 58px);
+        font-size: clamp(38px, 10vw, 56px);
 
-        line-height: 1.05;
+        line-height: 1.08;
 
-        letter-spacing: -2px;
+        letter-spacing: -1px;
 
-        margin-bottom: 20px;
+        margin-bottom: 18px;
     }
 
     /* SUBTITLE */
 
     .hero-subtitle-premium {
 
-        font-size: 15px;
+        font-size: 14px;
 
         line-height: 1.8;
 
-        margin-inline: auto;
-
-        margin-bottom: 30px;
-
         max-width: 100%;
+
+        margin-bottom: 24px;
+
+        padding: 0 6px;
     }
 
     /* SEARCH */
 
     .hero-search-box {
 
-        flex-direction: column;
-
-        align-items: stretch;
-
-        border-radius: 28px;
-
-        padding: 18px;
-
-        gap: 15px;
+        width: 100%;
 
         max-width: 100%;
-    }
 
-    .hero-search-box input {
+        flex-direction: column;
 
-        width: 100%;
+        gap: 12px;
 
-        text-align: center;
+        border-radius: 24px;
 
-        font-size: 15px;
-    }
+        padding: 16px;
 
-    .hero-search-box button {
-
-        width: 100%;
-
-        padding: 14px;
+        margin-top: 10px;
     }
 
     .search-icon {
@@ -1420,94 +1679,124 @@ body.dark-mode .login-booking-btn:hover {
         display: none;
     }
 
-    /* BUTTON */
-
-    .hero-buttons {
-
-        flex-direction: column;
-
-        gap: 14px;
-
-        margin-top: 25px;
-    }
-
-    .btn-premium,
-    .btn-outline-premium {
+    .hero-search-box input {
 
         width: 100%;
 
+        height: 52px;
+
         text-align: center;
+
+        font-size: 14px;
+
+        border-radius: 16px;
+    }
+
+    .hero-search-box button {
+
+        width: 100%;
+
+        height: 52px;
+
+        border-radius: 16px;
+
+        font-size: 14px;
+    }
+
+    /* BUTTONS */
+
+    .hero-buttons {
+
+        width: 100%;
+
+        flex-direction: column;
+
+        gap: 12px;
+
+        margin-top: 20px;
+    }
+
+    .btn-premium {
+
+        width: 100%;
     }
 
     /* STATS */
 
     .hero-stats {
 
-        display: grid;
+        width: 100%;
 
-        grid-template-columns: 1fr;
+        display: flex;
 
-        gap: 15px;
+        flex-direction: column;
 
-        margin-top: 35px;
+        gap: 12px;
+
+        margin-top: 24px;
     }
 
     .stat-card-premium {
 
         width: 100%;
 
-        min-width: auto;
+        min-width: 0;
 
-        padding:
-            20px;
+        padding: 18px;
+
+        border-radius: 20px;
     }
 
     .stat-card-premium h3 {
 
-        font-size: 28px;
+        font-size: 24px;
+
+        margin-bottom: 4px;
     }
 
-    /* IMAGE */
+    .stat-card-premium p {
 
-    .hero-image-box {
-
-        margin-top: 50px;
-
-        justify-content: center;
+        font-size: 13px;
     }
 
-    .hero-image-premium {
+    /* SERVICE CARD */
+
+    .service-img {
+
+        height: 320px;
+    }
+
+    .service-title {
+
+        font-size: 1rem;
+
+        min-height: auto;
+    }
+
+    .price-text {
+
+        font-size: 1.3rem;
+    }
+
+    .service-card .card-body {
+
+        padding: 18px;
+    }
+
+    /* RESULT BOX */
+
+    .result-box {
 
         width: 100%;
 
-        max-width: 100%;
-
-        height: 420px;
-
-        border-radius: 30px;
-
-        object-fit: cover;
+        text-align: center;
     }
 
-    /* FLOAT CARD */
+    /* FILTER BUTTON */
 
-    .floating-card {
+    .btn.btn-blue {
 
-        display: none;
-    }
-
-    /* GLOW */
-
-    .pink-glow {
-
-        opacity: .18;
-    }
-
-    /* GLITTER */
-
-    .glitter {
-
-        display: none;
+        width: 100%;
     }
 }
 </style>

@@ -54,6 +54,10 @@ Route::get('/', function (Request $request) {
     return view('home', compact('services', 'categories'));
 });
 
+ Route::get('/profile-layanan', function () {
+    return view('profile');
+});
+
 /*
 |--------------------------------------------------------------------------
 | AUTH
@@ -117,10 +121,20 @@ Route::middleware([
 
     // ================= REVIEW =================
 
-    Route::post(
-        '/review',
-        [ReviewController::class, 'store']
-    )->middleware('permission:create_review');
+Route::post(
+    '/review',
+    [ReviewController::class, 'store']
+)->middleware('permission:create_review');
+
+Route::put(
+    '/review/{review}',
+    [ReviewController::class, 'update']
+)->middleware('auth');
+
+Route::delete(
+    '/review/{review}',
+    [ReviewController::class, 'destroy']
+)->middleware('auth');
 
     // ================= FAVORITE =================
 
