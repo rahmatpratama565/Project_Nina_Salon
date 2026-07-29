@@ -30,18 +30,30 @@ class AuthController extends Controller
     {
         // VALIDATION
 
-        $request->validate([
-        
-        'name' => 'required',
-        'email' => 'required|email|unique:users',
-        'phone' => 'required',
-        'password' => [
+       $request->validate([
+    'name' => 'required',
+    'email' => 'required|email|unique:users',
+    'phone' => 'required',
+    'password' => [
         'required',
         'min:6',
         'regex:/^(?=.*[A-Za-z])(?=.*\d).+$/',
-        'confirmed'],
+        'confirmed'
+    ],
+], [
+    'name.required' => 'Nama lengkap wajib diisi.',
 
-        ]);
+    'email.required' => 'Email wajib diisi.',
+    'email.email' => 'Format email tidak valid.',
+    'email.unique' => 'Email sudah terdaftar.',
+
+    'phone.required' => 'Nomor telepon wajib diisi.',
+
+    'password.required' => 'Password wajib diisi.',
+    'password.min' => 'Password minimal 6 karakter.',
+    'password.regex' => 'Password harus mengandung minimal 1 huruf dan 1 angka.',
+    'password.confirmed' => 'Konfirmasi password tidak cocok.',
+]);
 
         // GET ROLE PELANGGAN
 

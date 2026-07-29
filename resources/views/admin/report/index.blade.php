@@ -333,21 +333,29 @@
                         <td class="p-4">
 
                             <span class="px-3 py-1 rounded-full
-                                text-xs font-medium text-white
+    text-xs font-medium text-white
 
-                                {{ $r->status == 'pending'
-                                    ? 'bg-yellow-500'
-                                    : '' }}
+    {{ $r->status == 'pending' ? 'bg-yellow-500' : '' }}
+    {{ $r->status == 'approved' ? 'bg-green-500' : '' }}
+    {{ $r->status == 'rejected' ? 'bg-red-500' : '' }}">
 
-                                {{ $r->status == 'approved'
-                                    ? 'bg-green-500'
-                                    : '' }}
+                                @if($r->status == 'pending')
 
-                                {{ $r->status == 'rejected'
-                                    ? 'bg-red-500'
-                                    : '' }}">
+                                Menunggu
+
+                                @elseif($r->status == 'approved')
+
+                                Disetujui
+
+                                @elseif($r->status == 'rejected')
+
+                                Ditolak
+
+                                @else
 
                                 {{ ucfirst($r->status) }}
+
+                                @endif
 
                             </span>
 
@@ -479,21 +487,29 @@
                         </span>
 
                         <span class="px-3 py-1 rounded-full
-                            text-xs font-medium text-white
+    text-xs font-medium text-white
 
-                            {{ $r->status == 'pending'
-                                ? 'bg-yellow-500'
-                                : '' }}
+    {{ $r->status == 'pending' ? 'bg-yellow-500' : '' }}
+    {{ $r->status == 'approved' ? 'bg-green-500' : '' }}
+    {{ $r->status == 'rejected' ? 'bg-red-500' : '' }}">
 
-                            {{ $r->status == 'approved'
-                                ? 'bg-green-500'
-                                : '' }}
+                            @if($r->status == 'pending')
 
-                            {{ $r->status == 'rejected'
-                                ? 'bg-red-500'
-                                : '' }}">
+                            Menunggu
+
+                            @elseif($r->status == 'approved')
+
+                            Disetujui
+
+                            @elseif($r->status == 'rejected')
+
+                            Ditolak
+
+                            @else
 
                             {{ ucfirst($r->status) }}
+
+                            @endif
 
                         </span>
 

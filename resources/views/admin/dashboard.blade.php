@@ -201,12 +201,20 @@
 
                         <td class="p-2">
 
-                            <span class="px-2 py-1 text-xs rounded text-white
-                                {{ $r->status == 'approved' ? 'bg-green-500' : '' }}
-                                {{ $r->status == 'pending' ? 'bg-yellow-500' : '' }}
-                                {{ $r->status == 'rejected' ? 'bg-red-500' : '' }}">
+                            <span class="px-2 py-1 text-xs font-semibold rounded-full text-white
+        {{ $r->status == 'pending' ? 'bg-yellow-500' : '' }}
+        {{ $r->status == 'approved' ? 'bg-green-500' : '' }}
+        {{ $r->status == 'rejected' ? 'bg-red-500' : '' }}">
 
+                                @if($r->status == 'pending')
+                                Menunggu
+                                @elseif($r->status == 'approved')
+                                Disetujui
+                                @elseif($r->status == 'rejected')
+                                Ditolak
+                                @else
                                 {{ ucfirst($r->status) }}
+                                @endif
 
                             </span>
 
@@ -233,48 +241,6 @@
             </table>
 
         </div>
-
-    </div>
-
-    <!-- QUICK MENU -->
-
-    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-
-        <a href="/admin/reservation" class="card-menu">
-
-            📅 Kelola Reservasi
-
-        </a>
-
-        <a href="/admin/service" class="card-menu">
-
-            💄 Kelola Service
-
-        </a>
-
-        <a href="/admin/category" class="card-menu">
-
-            📂 Kelola Category
-
-        </a>
-
-        <a href="/admin/user" class="card-menu">
-
-            👤 Kelola User
-
-        </a>
-
-        <a href="/admin/role" class="card-menu">
-
-            🛡️ Kelola Role
-
-        </a>
-
-        <a href="/admin/permission" class="card-menu">
-
-            🔑 Kelola Permission
-
-        </a>
 
     </div>
 

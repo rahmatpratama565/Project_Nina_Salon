@@ -38,7 +38,7 @@
 
                     <h2 class="fw-bold hero-title mb-2">
 
-                        Welcome Back
+                        Selamat Datang
 
                     </h2>
 
@@ -46,7 +46,7 @@
 
                     <p class="text-muted mb-0">
 
-                        Login untuk melanjutkan booking layanan make up
+                        Login untuk melanjutkan reservasi layanan make up
 
                     </p>
 
@@ -178,7 +178,7 @@
 
                         <i class="bi bi-arrow-left me-2"></i>
 
-                        Kembali ke Home
+                        Beranda
 
                     </a>
 

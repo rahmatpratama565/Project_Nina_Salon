@@ -36,7 +36,7 @@ class ReservationController extends Controller
 
             'service_id' => 'required|exists:services,id',
 
-            'reservation_date' => 'required|date',
+            'reservation_date' => 'required|date|after:today',
 
             'reservation_time' => 'nullable',
         ]);
@@ -64,98 +64,51 @@ class ReservationController extends Controller
             );
         }
 
-        // ================= SIMPAN DATA =================
+       // ================= SIMPAN DATA =================
 
-        Reservation::create([
+$service = Service::findOrFail($request->service_id);
 
-            'user_id' => Auth::id(),
+$reservation = Reservation::create([
 
-            'service_id' => $request->service_id,
+    'user_id'          => Auth::id(),
 
-            'reservation_date' => $request->reservation_date,
+    'service_id'       => $service->id,
 
-            'reservation_time' => $request->reservation_time,
+    'reservation_date' => $request->reservation_date,
 
-            'status' => 'pending',
-        ]);
+    'reservation_time' => $request->reservation_time,
 
-        // ================= REDIRECT =================
+    'total_price'      => $service->price,
 
-        return redirect('/dashboard')->with(
-            'success',
-            'Booking berhasil dibuat'
-        );
+    'status'           => 'pending',
+
+]);
+
+// ================= REDIRECT KE PAYMENT =================
+
+return redirect()
+
+    ->route(
+        'payment.create',
+        $reservation->id
+    )
+
+    ->with(
+        'success',
+        'Reservasi berhasil dibuat. Silakan lanjutkan pembayaran.'
+    );
+    
     }
-
-    // =====================
-    // CANCEL RESERVATION
-    // =====================
-
-    public function cancel($id)
-    {
-        // ================= CARI RESERVASI =================
-
-        $reservation = Reservation::findOrFail($id);
-
-        // ================= CEK PEMILIK =================
-
-        if ($reservation->user_id != Auth::id()) {
-
-            return back()->with(
-                'error',
-                'Anda tidak memiliki akses'
-            );
-        }
-
-        // ================= CEK STATUS =================
-
-        if ($reservation->status == 'success') {
-
-            return back()->with(
-                'error',
-                'Reservasi yang sudah selesai tidak bisa dibatalkan'
-            );
-        }
-
-        // ================= CEK TANGGAL =================
-        // JIKA SUDAH LEWAT MAKA TIDAK BISA CANCEL
-
-        $reservationDate = Carbon::parse(
-            $reservation->reservation_date
-        );
-
-        if ($reservationDate->isPast()) {
-
-            return back()->with(
-                'error',
-                'Reservasi sudah lewat dan tidak bisa dibatalkan'
-            );
-        }
-
-        // ================= UPDATE STATUS =================
-
-        $reservation->update([
-
-            'status' => 'cancel'
-        ]);
-
-        // ================= REDIRECT =================
-
-        return back()->with(
-            'success',
-            'Reservasi berhasil dibatalkan'
-        );
-    }
-
-  // =====================
-// HAPUS RESERVASI
+// =====================
+// CANCEL RESERVATION
 // =====================
 
-public function destroy($id)
+public function cancel($id)
 {
-    // ================= CARI DATA =================
+    // ================= CARI RESERVASI =================
 
-    $reservation = Reservation::findOrFail($id);
+    $reservation = Reservation::with('payments')
+        ->findOrFail($id);
 
     // ================= CEK PEMILIK =================
 
@@ -163,26 +116,164 @@ public function destroy($id)
 
         return back()->with(
             'error',
-            'Anda tidak memiliki akses'
+            'Anda tidak memiliki akses.'
+        );
+    }
+
+    // ================= CEK SOFT DELETE =================
+
+    if ($reservation->trashed()) {
+
+        return back()->with(
+            'error',
+            'Reservasi sudah dihapus.'
+        );
+    }
+
+    // ================= CEK STATUS =================
+
+    if ($reservation->status !== 'pending') {
+
+        return back()->with(
+            'error',
+            'Hanya reservasi yang masih pending yang dapat dibatalkan.'
         );
     }
 
     // ================= CEK TANGGAL =================
-    // JIKA SUDAH LEWAT MAKA TIDAK BISA HAPUS
 
     $reservationDate = Carbon::parse(
         $reservation->reservation_date
     );
 
-    if ($reservationDate->isPast()) {
+    if ($reservationDate->lt(Carbon::today())) {
 
         return back()->with(
             'error',
-            'Reservasi yang sudah lewat tidak bisa dihapus'
+            'Reservasi yang sudah lewat tidak dapat dibatalkan.'
         );
     }
 
-    // ================= HAPUS DATA =================
+    // ================= CEK PEMBAYARAN =================
+
+    $payment = $reservation->payments()
+        ->latest()
+        ->first();
+
+    if ($payment) {
+
+        if (in_array($payment->payment_status, [
+
+            'waiting_confirmation',
+            'dp_paid',
+            'paid'
+
+        ])) {
+
+            return back()->with(
+                'error',
+                'Reservasi tidak dapat dibatalkan karena pembayaran sudah diproses.'
+            );
+        }
+
+    }
+
+    // ================= UPDATE STATUS =================
+
+    $reservation->update([
+
+        'status' => 'cancel'
+
+        // Jika nanti Anda menyeragamkan status,
+        // ubah menjadi 'cancelled'
+
+    ]);
+
+    // ================= REDIRECT =================
+
+    return back()->with(
+        'success',
+        'Reservasi berhasil dibatalkan.'
+    );
+}
+
+ // =====================
+// HAPUS RESERVASI
+// =====================
+
+public function destroy($id)
+{
+    // ================= CARI RESERVASI =================
+
+    $reservation = Reservation::with('payments')
+        ->findOrFail($id);
+
+    // ================= CEK PEMILIK =================
+
+    if ($reservation->user_id != Auth::id()) {
+
+        return back()->with(
+            'error',
+            'Anda tidak memiliki akses.'
+        );
+    }
+
+    // ================= CEK SOFT DELETE =================
+
+    if ($reservation->trashed()) {
+
+        return back()->with(
+            'error',
+            'Reservasi sudah dihapus.'
+        );
+    }
+
+    // ================= CEK STATUS =================
+
+    if ($reservation->status !== 'pending') {
+
+        return back()->with(
+            'error',
+            'Hanya reservasi yang masih pending yang dapat dihapus.'
+        );
+    }
+
+    // ================= CEK TANGGAL =================
+
+    $reservationDate = Carbon::parse(
+        $reservation->reservation_date
+    );
+
+    if ($reservationDate->lt(Carbon::today())) {
+
+        return back()->with(
+            'error',
+            'Reservasi yang sudah lewat tidak dapat dihapus.'
+        );
+    }
+
+    // ================= CEK PEMBAYARAN =================
+
+    $payment = $reservation->payments()
+        ->latest()
+        ->first();
+
+    if (
+        $payment &&
+        in_array($payment->payment_status, [
+            'waiting_confirmation',
+            'dp_paid',
+            'paid'
+        ])
+    ) {
+
+        return back()->with(
+            'error',
+            'Reservasi tidak dapat dihapus karena pembayaran sudah diproses.'
+        );
+    }
+
+    // ================= SOFT DELETE =================
 
     $reservation->delete();
 
@@ -190,7 +281,64 @@ public function destroy($id)
 
     return back()->with(
         'success',
-        'Reservasi berhasil dihapus'
+        'Reservasi berhasil dihapus.'
     );
 }
+
+public function history()
+{
+    $reservations = Reservation::with([
+            'service',
+            'payments'
+        ])
+        ->where('user_id', Auth::id())
+        ->latest('created_at')
+        ->paginate(10);
+
+    $reservations->getCollection()->transform(function ($reservation) {
+
+        $reservation->latestPayment = $reservation->payments
+            ->sortByDesc('created_at')
+            ->first();
+
+        return $reservation;
+    });
+
+    return view(
+        'pelanggan.reservation.history',
+        compact('reservations')
+    );
+}
+
+public function detail($id)
+{
+    $reservation = Reservation::with([
+            'service',
+            'user',
+            'payments'
+        ])
+        ->findOrFail($id);
+
+    // ================= CEK PEMILIK =================
+
+    if ($reservation->user_id !== Auth::id()) {
+
+        abort(403);
+    }
+
+    // ================= AMBIL PEMBAYARAN TERBARU =================
+
+    $payment = $reservation->payments
+        ->sortByDesc('created_at')
+        ->first();
+
+    return view(
+        'pelanggan.payment.detail',
+        compact(
+            'reservation',
+            'payment'
+        )
+    );
+}
+
 }

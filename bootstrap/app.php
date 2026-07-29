@@ -10,15 +10,37 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
-    ->withMiddleware(function (Middleware $middleware): void {
-        
-    $middleware->alias([
-        'auth' => \App\Http\Middleware\Authenticate::class,
-         'role' => \App\Http\Middleware\RoleMiddleware::class,
-         'permission' => \App\Http\Middleware\PermissionMiddleware::class,
+   ->withMiddleware(function (Middleware $middleware): void {
+
+    /*
+    |--------------------------------------------------------------------------
+    | Exclude CSRF
+    |--------------------------------------------------------------------------
+    */
+
+    $middleware->validateCsrfTokens(except: [
+
+        'payment/callback',
+
     ]);
-    
-    })
+
+    /*
+    |--------------------------------------------------------------------------
+    | Middleware Alias
+    |--------------------------------------------------------------------------
+    */
+
+    $middleware->alias([
+
+        'auth' => \App\Http\Middleware\Authenticate::class,
+
+        'role' => \App\Http\Middleware\RoleMiddleware::class,
+
+        'permission' => \App\Http\Middleware\PermissionMiddleware::class,
+
+    ]);
+
+})
     ->withExceptions(function (Exceptions $exceptions): void {
         //
     })->create();

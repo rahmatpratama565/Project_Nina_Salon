@@ -6,29 +6,42 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
-        Schema::create('reservations', function (Blueprint $table) {
+       Schema::create('reservations', function (Blueprint $table) {
+
     $table->id();
 
-    $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-    $table->foreignId('service_id')->constrained()->cascadeOnDelete();
+    $table->foreignId('user_id')
+        ->constrained()
+        ->cascadeOnDelete();
+
+    $table->foreignId('service_id')
+        ->constrained()
+        ->cascadeOnDelete();
 
     $table->date('reservation_date');
+
     $table->time('reservation_time')->nullable();
 
-    $table->string('status')->default('pending');
+    // Simpan harga saat reservasi dibuat
+    $table->decimal('total_price', 12, 2);
+
+    $table->enum('status', [
+        'pending',
+        'approved',
+        'rejected',
+        'cancel',
+        'completed'
+    ])->default('pending');
+
+    $table->text('notes')->nullable();
 
     $table->timestamps();
 });
+
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('reservations');

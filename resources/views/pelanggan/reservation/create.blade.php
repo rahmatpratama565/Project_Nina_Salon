@@ -200,7 +200,7 @@
 
                             <i class="bi bi-arrow-left me-2"></i>
 
-                            Kembali ke Detail
+                            Kembali
 
                         </a>
 

@@ -139,7 +139,7 @@
                     <a href="/" class="btn btn-light border py-3 rounded-pill fw-semibold">
 
                         <i class="bi bi-arrow-left me-2"></i>
-                        Kembali ke Home
+                        Beranda
 
                     </a>
 

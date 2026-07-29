@@ -6,6 +6,32 @@
 
 @section('content')
 
+@if(session('success'))
+<div class="alert alert-success alert-dismissible fade show" role="alert">
+
+    <i class="bi bi-check-circle-fill me-2"></i>
+
+    {{ session('success') }}
+
+    <button type="button" class="btn-close" data-bs-dismiss="alert">
+    </button>
+
+</div>
+@endif
+
+@if(session('error'))
+<div class="alert alert-danger alert-dismissible fade show" role="alert">
+
+    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+
+    {{ session('error') }}
+
+    <button type="button" class="btn-close" data-bs-dismiss="alert">
+    </button>
+
+</div>
+@endif
+
 <div class="container py-4">
 
     <!-- ================= HEADER ================= -->
@@ -45,14 +71,16 @@
 
             <!-- BUTTON -->
 
-            <div>
+            <div class="d-flex gap-2">
 
                 <a href="/" class="btn dashboard-home-btn rounded-pill px-4 py-2 fw-semibold">
-
                     <i class="bi bi-house-door-fill me-2"></i>
+                    Beranda
+                </a>
 
-                    Kembali ke Home
-
+                <a href="{{ route('reservation.history') }}" class="btn btn-primary rounded-pill px-4 py-2 fw-semibold">
+                    <i class="bi bi-clock-history me-2"></i>
+                    Riwayat Reservasi
                 </a>
 
             </div>
@@ -65,9 +93,9 @@
 
     <div class="row g-4 mb-4">
 
-        <!-- TOTAL BOOKING -->
+        <!-- TOTAL RESERVASI -->
 
-        <div class="col-md-4">
+        <div class="col-md-3">
 
             <div class="glass stat-card p-4 h-100" data-aos="zoom-in">
 
@@ -76,15 +104,11 @@
                     <div>
 
                         <small class="text-muted d-block mb-2">
-
                             Total Reservasi
-
                         </small>
 
                         <h3 class="fw-bold text-primary mb-0">
-
                             {{ $reservations->count() }}
-
                         </h3>
 
                     </div>
@@ -103,7 +127,7 @@
 
         <!-- PENDING -->
 
-        <div class="col-md-4">
+        <div class="col-md-3">
 
             <div class="glass stat-card p-4 h-100" data-aos="zoom-in" data-aos-delay="100">
 
@@ -112,15 +136,11 @@
                     <div>
 
                         <small class="text-muted d-block mb-2">
-
                             Pending
-
                         </small>
 
                         <h3 class="fw-bold text-warning mb-0">
-
                             {{ $reservations->where('status','pending')->count() }}
-
                         </h3>
 
                     </div>
@@ -137,9 +157,9 @@
 
         </div>
 
-        <!-- SUCCESS -->
+        <!-- DITERIMA -->
 
-        <div class="col-md-4">
+        <div class="col-md-3">
 
             <div class="glass stat-card p-4 h-100" data-aos="zoom-in" data-aos-delay="200">
 
@@ -148,15 +168,11 @@
                     <div>
 
                         <small class="text-muted d-block mb-2">
-
-                            Success
-
+                            Diterima
                         </small>
 
                         <h3 class="fw-bold text-success mb-0">
-
-                            {{ $reservations->where('status','success')->count() }}
-
+                            {{ $reservations->where('status','approved')->count() }}
                         </h3>
 
                     </div>
@@ -164,6 +180,38 @@
                     <div class="stat-icon success-icon">
 
                         <i class="bi bi-check-circle-fill"></i>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- DITOLAK -->
+
+        <div class="col-md-3">
+
+            <div class="glass stat-card p-4 h-100" data-aos="zoom-in" data-aos-delay="300">
+
+                <div class="d-flex align-items-center justify-content-between">
+
+                    <div>
+
+                        <small class="text-muted d-block mb-2">
+                            Ditolak
+                        </small>
+
+                        <h3 class="fw-bold text-danger mb-0">
+                            {{ $reservations->where('status','rejected')->count() }}
+                        </h3>
+
+                    </div>
+
+                    <div class="stat-icon">
+
+                        <i class="bi bi-x-circle-fill text-danger"></i>
 
                     </div>
 
@@ -205,7 +253,7 @@
 
             <span class="booking-badge">
 
-                {{ $reservations->count() }} Booking
+                {{ $reservations->count() }} Reservasi
 
             </span>
 
@@ -278,106 +326,241 @@
                         </td>
 
                         <!-- STATUS -->
+                        <td>
 
-                        <td class="text-center">
+                            {{-- ================= STATUS RESERVASI ================= --}}
 
-                            @if($r->status == 'pending')
+                            @if($r->status=='pending')
 
-                            <span class="status-badge pending-badge">
-
-                                <i class="bi bi-hourglass-split me-1"></i>
+                            <span class="badge bg-warning">
 
                                 Menunggu
 
                             </span>
 
-                            @elseif($r->status == 'approved')
+                            @elseif($r->status=='approved')
 
-                            <span class="status-badge success-badge">
-
-                                <i class="bi bi-check-circle-fill me-1"></i>
+                            <span class="badge bg-success">
 
                                 Diterima
 
                             </span>
 
-                            @elseif($r->status == 'rejected')
-
-                            <span class="status-badge cancel-badge">
-
-                                <i class="bi bi-x-circle-fill me-1"></i>
-
-                                Ditolak/Full
-
-                            </span>
-
-                            @elseif($r->status == 'cancel')
-
-                            <span class="status-badge cancel-badge">
-
-                                <i class="bi bi-x-circle-fill me-1"></i>
-
-                                Batal
-
-                            </span>
-
                             @else
 
-                            <span class="status-badge secondary-badge">
+                            <span class="badge bg-danger">
 
-                                {{ ucfirst($r->status) }}
+                                Ditolak
 
                             </span>
 
                             @endif
 
-                        </td>
 
+                            {{-- ================= STATUS PEMBAYARAN ================= --}}
+
+                            @if($r->latestPayment)
+
+                            <div class="mt-2">
+
+                                @switch($r->latestPayment->payment_status)
+
+                                @case('pending')
+
+                                <span class="badge bg-secondary">
+
+                                    Belum Dibayar
+
+                                </span>
+
+                                @break
+
+                                @case('waiting_confirmation')
+
+                                <span class="badge bg-info">
+
+                                    Menunggu Konfirmasi
+
+                                </span>
+
+                                @break
+
+                                @case('dp_paid')
+
+                                <span class="badge bg-primary">
+
+                                    DP Disetujui
+
+                                </span>
+
+                                @break
+
+                                @case('paid')
+
+                                <span class="badge bg-success">
+
+                                    Lunas
+
+                                </span>
+
+                                @break
+
+                                @case('rejected')
+
+                                <span class="badge bg-danger">
+
+                                    Ditolak Admin
+
+                                </span>
+
+                                @break
+
+                                @case('cancelled')
+
+                                <a href="{{ route('payment.midtrans',$r->latestPayment->id) }}"
+                                    class="btn btn-secondary btn-sm rounded-pill">
+
+                                    Bayar Lagi
+
+                                </a>
+
+                                @break
+
+                                @endswitch
+
+                            </div>
+
+                            @endif
+
+                        </td>
                         <!-- AKSI -->
+                        <td class="text-center" style="min-width:240px;">
 
-                        <td class="text-center">
+                            <div class="d-flex flex-column gap-2">
 
-                            @if($r->status == 'pending')
+                                {{-- ================= TOMBOL PEMBAYARAN ================= --}}
+                                @if($r->status == 'pending')
 
-                            <!-- CANCEL -->
+                                @if(!$r->latestPayment)
 
-                            <form action="/reservation/{{ $r->id }}/cancel" method="POST" class="mb-2">
+                                <a href="{{ route('payment.create',$r->id) }}"
+                                    class="btn btn-primary rounded-pill w-100">
+                                    <i class="bi bi-credit-card me-1"></i>
+                                    Bayar
+                                </a>
 
-                                @csrf
+                                @else
 
-                                <button type="submit" class="btn btn-danger btn-sm rounded-pill"
-                                    onclick="return confirm('Yakin ingin membatalkan reservasi ini?')">
+                                @switch($r->latestPayment->payment_status)
 
-                                    Cancel
+                                @case('pending')
+                                <a href="{{ route('payment.midtrans',$r->latestPayment->id) }}"
+                                    class="btn btn-warning rounded-pill w-100">
+                                    <i class="bi bi-wallet2 me-1"></i>
+                                    Lanjut Bayar
+                                </a>
+                                @break
 
+                                @case('waiting_confirmation')
+                                <button class="btn btn-info rounded-pill w-100" disabled>
+                                    <i class="bi bi-hourglass-split me-1"></i>
+                                    Menunggu Konfirmasi
                                 </button>
+                                @break
 
-                            </form>
+                                @case('dp_paid')
+                                <a href="{{ route('payment.midtrans',$r->latestPayment->id) }}"
+                                    class="btn btn-success rounded-pill w-100">
+                                    <i class="bi bi-cash-coin me-1"></i>
+                                    Bayar Pelunasan
+                                </a>
+                                @break
 
-                            <!-- DELETE -->
-
-                            <form action="/reservation/{{ $r->id }}" method="POST">
-
-                                @csrf
-                                @method('DELETE')
-
-                                <button type="submit" class="btn btn-dark btn-sm rounded-pill"
-                                    onclick="return confirm('Yakin ingin menghapus reservasi ini?')">
-
-                                    Hapus
-
+                                @case('paid')
+                                <button class="btn btn-success rounded-pill w-100" disabled>
+                                    <i class="bi bi-check-circle me-1"></i>
+                                    Lunas
                                 </button>
+                                @break
 
-                            </form>
+                                @case('rejected')
+                                <a href="{{ route('payment.midtrans',$r->latestPayment->id) }}"
+                                    class="btn btn-danger rounded-pill w-100">
+                                    <i class="bi bi-arrow-repeat me-1"></i>
+                                    Bayar Ulang
+                                </a>
+                                @break
 
-                            @else
+                                @case('cancelled')
+                                <a href="{{ route('payment.midtrans',$r->latestPayment->id) }}"
+                                    class="btn btn-secondary rounded-pill w-100">
+                                    <i class="bi bi-arrow-clockwise me-1"></i>
+                                    Bayar Lagi
+                                </a>
+                                @break
 
-                            -
+                                @endswitch
 
-                            @endif
+                                @endif
+
+                                @endif
+
+
+                                {{-- ================= DETAIL ================= --}}
+                                <a href="{{ route('payment.detail',$r->id) }}"
+                                    class="btn btn-outline-primary rounded-pill w-100">
+                                    <i class="bi bi-eye me-1"></i>
+                                    Detail
+                                </a>
+
+
+                                {{-- ================= BATAL & HAPUS ================= --}}
+                                @if(in_array($r->status,['pending','approved']))
+
+                                <div class="d-flex gap-2">
+
+                                    {{-- CANCEL --}}
+                                    <form action="{{ route('reservation.cancel',$r->id) }}" method="POST"
+                                        class="flex-fill">
+
+                                        @csrf
+
+                                        <button type="submit" class="btn btn-danger rounded-pill w-100"
+                                            onclick="return confirm('Yakin ingin membatalkan reservasi ini?')">
+
+                                            <i class="bi bi-x-circle"></i>
+
+                                        </button>
+
+                                    </form>
+
+                                    {{-- DELETE --}}
+                                    @if($r->status == 'pending')
+
+                                    <form action="{{ route('reservation.destroy',$r->id) }}" method="POST"
+                                        class="flex-fill">
+
+                                        @csrf
+                                        @method('DELETE')
+
+                                        <button type="submit" class="btn btn-dark rounded-pill w-100"
+                                            onclick="return confirm('Yakin ingin menghapus reservasi ini?')">
+
+                                            <i class="bi bi-trash"></i>
+
+                                        </button>
+
+                                    </form>
+
+                                    @endif
+
+                                </div>
+
+                                @endif
+
+                            </div>
 
                         </td>
-
                     </tr>
 
                     @empty
@@ -386,7 +569,7 @@
 
                         <td colspan="5" class="text-center py-5">
 
-                            Belum ada booking
+                            Belum ada reservasi
 
                         </td>
 
@@ -431,25 +614,35 @@
                 @if($r->status == 'pending')
 
                 <span class="status-badge pending-badge mb-3 d-inline-block">
-
-                    Pending
-
+                    <i class="bi bi-hourglass-split me-1"></i>
+                    Menunggu
                 </span>
 
-                @elseif($r->status == 'success')
+                @elseif($r->status == 'approved')
 
                 <span class="status-badge success-badge mb-3 d-inline-block">
+                    <i class="bi bi-check-circle-fill me-1"></i>
+                    Diterima
+                </span>
 
-                    Success
+                @elseif($r->status == 'rejected')
 
+                <span class="status-badge cancel-badge mb-3 d-inline-block">
+                    <i class="bi bi-x-circle-fill me-1"></i>
+                    Ditolak / Full
                 </span>
 
                 @elseif($r->status == 'cancel')
 
                 <span class="status-badge cancel-badge mb-3 d-inline-block">
+                    <i class="bi bi-x-circle-fill me-1"></i>
+                    Batal
+                </span>
 
-                    Cancel
+                @else
 
+                <span class="status-badge secondary-badge mb-3 d-inline-block">
+                    {{ ucfirst($r->status) }}
                 </span>
 
                 @endif
@@ -458,38 +651,177 @@
 
                 @if($r->status == 'pending')
 
-                <div class="d-grid gap-2">
+                <div class="d-grid gap-2 mt-3">
 
-                    <!-- CANCEL -->
+                    {{-- ========================================= --}}
+                    {{-- BELUM ADA PAYMENT --}}
+                    {{-- ========================================= --}}
+                    @if(!$r->latestPayment)
 
-                    <form action="/reservation/{{ $r->id }}/cancel" method="POST">
+                    <a href="{{ route('payment.create',$r->id) }}" class="btn btn-primary rounded-pill">
+
+                        <i class="bi bi-credit-card me-2"></i>
+
+                        Bayar
+
+                    </a>
+
+                    @else
+
+                    @switch($r->latestPayment->payment_status)
+
+                    {{-- ========================================= --}}
+                    {{-- BELUM BAYAR --}}
+                    {{-- ========================================= --}}
+                    @case('pending')
+
+                    <a href="{{ route('payment.midtrans',$r->latestPayment->id) }}"
+                        class="btn btn-warning rounded-pill">
+
+                        <i class="bi bi-wallet2 me-2"></i>
+
+                        Lanjut Pembayaran
+
+                    </a>
+
+                    @break
+
+                    {{-- ========================================= --}}
+                    {{-- MENUNGGU KONFIRMASI ADMIN --}}
+                    {{-- ========================================= --}}
+                    @case('waiting_confirmation')
+
+                    <button class="btn btn-info rounded-pill" disabled>
+
+                        <i class="bi bi-hourglass-split me-2"></i>
+
+                        Menunggu Konfirmasi Admin
+
+                    </button>
+
+                    @break
+
+                    {{-- ========================================= --}}
+                    {{-- DP SUDAH DISETUJUI --}}
+                    {{-- ========================================= --}}
+                    @case('dp_paid')
+
+                    <a href="{{ route('payment.midtrans',$r->latestPayment->id) }}"
+                        class="btn btn-success rounded-pill">
+
+                        <i class="bi bi-cash-coin me-2"></i>
+
+                        Bayar Pelunasan
+
+                    </a>
+
+                    @break
+
+                    {{-- ========================================= --}}
+                    {{-- LUNAS --}}
+                    {{-- ========================================= --}}
+                    @case('paid')
+
+                    <button class="btn btn-success rounded-pill" disabled>
+
+                        <i class="bi bi-check-circle-fill me-2"></i>
+
+                        Pembayaran Lunas
+
+                    </button>
+
+                    @break
+
+                    {{-- ========================================= --}}
+                    {{-- DITOLAK ADMIN --}}
+                    {{-- ========================================= --}}
+                    @case('rejected')
+
+                    <a href="{{ route('payment.midtrans',$r->latestPayment->id) }}" class="btn btn-danger rounded-pill">
+
+                        <i class="bi bi-arrow-repeat me-2"></i>
+
+                        Bayar Ulang
+
+                    </a>
+
+                    @break
+
+                    {{-- ========================================= --}}
+                    {{-- DIBATALKAN --}}
+                    {{-- ========================================= --}}
+                    @case('cancelled')
+
+                    <a href="{{ route('payment.midtrans',$r->latestPayment->id) }}"
+                        class="btn btn-secondary rounded-pill">
+
+                        <i class="bi bi-arrow-clockwise me-2"></i>
+
+                        Bayar Lagi
+
+                    </a>
+
+                    @break
+
+                    @endswitch
+
+                    @endif
+
+                    {{-- ========================================= --}}
+                    {{-- CANCEL --}}
+                    {{-- ========================================= --}}
+                    @if(in_array($r->status,['pending','approved']))
+
+                    <form action="{{ route('reservation.cancel',$r->id) }}" method="POST">
 
                         @csrf
 
-                        <button type="submit" class="btn btn-danger rounded-pill"
+                        <button type="submit" class="btn btn-danger rounded-pill w-100"
                             onclick="return confirm('Yakin ingin membatalkan reservasi ini?')">
 
-                            Cancel
+                            <i class="bi bi-x-circle me-2"></i>
+
+                            Batal Reservasi
 
                         </button>
 
                     </form>
 
-                    <!-- DELETE -->
+                    @endif
+
+                    {{-- ========================================= --}}
+                    {{-- DELETE --}}
+                    {{-- ========================================= --}}
+                    @if($r->status=='pending')
 
                     <form action="/reservation/{{ $r->id }}" method="POST">
 
                         @csrf
                         @method('DELETE')
 
-                        <button type="submit" class="btn btn-dark rounded-pill"
+                        <button type="submit" class="btn btn-dark rounded-pill w-100"
                             onclick="return confirm('Yakin ingin menghapus reservasi ini?')">
+
+                            <i class="bi bi-trash me-2"></i>
 
                             Hapus
 
                         </button>
 
                     </form>
+
+                    @endif
+
+                    {{-- ========================================= --}}
+                    {{-- DETAIL --}}
+                    {{-- ========================================= --}}
+                    <a href="{{ route('payment.detail',$r->id) }}" class="btn btn-outline-primary rounded-pill">
+
+                        <i class="bi bi-eye me-2"></i>
+
+                        Lihat Detail
+
+                    </a>
 
                 </div>
 
@@ -501,7 +833,7 @@
 
             <div class="text-center py-5">
 
-                Belum ada booking
+                Belum ada reservasi
 
             </div>
 

@@ -12,7 +12,7 @@ class ServiceController extends Controller
     public function index()
     {
         $services = Service::with('category')->get();
-        $categories = Category::all(); // ✅ TAMBAH INI
+        $categories = Category::all(); 
         return view('admin.service.index', compact('services', 'categories')); 
     }
 

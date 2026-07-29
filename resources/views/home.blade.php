@@ -6,8 +6,6 @@
 
 @section('content')
 
-<!-- ================= HERO ================= -->
-
 <!-- ================= PREMIUM HERO ================= -->
 <section class="hero-cinematic">
 
@@ -463,7 +461,7 @@
 
                                     <i class="bi bi-stars me-2"></i>
 
-                                    Start Your Beauty Experience
+                                    Login
 
                                 </a>
 

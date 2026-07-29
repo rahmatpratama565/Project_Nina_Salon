@@ -30,6 +30,10 @@ class DatabaseSeeder extends Seeder
             'manage_category',
             'manage_reservation',
             'view_report',
+            'create_reservation',
+            'create_review',
+            'add_favorite'
+            
         ];
 
         foreach ($permissions as $p) {

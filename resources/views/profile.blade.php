@@ -317,12 +317,12 @@
             <div class="text-center mb-4">
 
                 <h3 class="fw-bold mb-2">
-                    Follow & Contact Us
+                    Kontak
                 </h3>
 
                 <p class="text-muted mb-0">
 
-                    Hubungi dan ikuti sosial media Nina Salon
+                    Hubungi Nina Salon
 
                 </p>
 
@@ -332,14 +332,14 @@
 
                 <!-- INSTAGRAM -->
 
-                <a href="https://www.instagram.com/lindah_977?igsh=bDFvb254OHl6anQz" target="_blank"
+                <!-- <a href="https://www.instagram.com/lindah_977?igsh=bDFvb254OHl6anQz" target="_blank"
                     class="social-btn instagram-btn">
 
                     <i class="bi bi-instagram"></i>
 
                     Instagram
 
-                </a>
+                </a> -->
 
                 <!-- WHATSAPP -->
 

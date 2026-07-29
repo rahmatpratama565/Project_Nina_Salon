@@ -10,6 +10,8 @@ use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\ReservationController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\FavoriteController;
+use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\CodController;
 
 use App\Http\Controllers\Admin\ReservationController as AdminReservationController;
 use App\Http\Controllers\Admin\RoleController;
@@ -71,6 +73,7 @@ Route::post('/register', [AuthController::class, 'register']);
 
 Route::get('/logout', [AuthController::class, 'logout']);
 
+
 /*
 |--------------------------------------------------------------------------
 | PELANGGAN AREA
@@ -81,44 +84,86 @@ Route::middleware([
     'auth'
 ])->group(function () {
 
-    // ================= DASHBOARD =================
+    /*
+    |--------------------------------------------------------------------------
+    | DASHBOARD
+    |--------------------------------------------------------------------------
+    */
 
     Route::get('/dashboard', function () {
 
-        $reservations = Reservation::with('service')
-            ->where('user_id', Auth::id())
-            ->latest()
-            ->get();
+        $reservations = Reservation::with([
+            'service',
+            'payments'
+        ])
+        ->where('user_id', Auth::id())
+        ->latest()
+        ->get();
+
+        /*
+        |--------------------------------------------------------------------------
+        | AMBIL PAYMENT TERBARU
+        |--------------------------------------------------------------------------
+        */
+
+        $reservations->transform(function ($reservation) {
+
+            $reservation->latestPayment = $reservation->payments
+                ->sortByDesc('created_at')
+                ->first();
+
+            return $reservation;
+
+        });
 
         return view(
             'pelanggan.dashboard',
             compact('reservations')
         );
 
-    });
+    })->name('dashboard');
 
-    // ================= RESERVATION =================
+    /*
+    |--------------------------------------------------------------------------
+    | RESERVATION
+    |--------------------------------------------------------------------------
+    */
 
-        Route::get(
-            '/reservation/create/{id}',
-            [ReservationController::class, 'create']
-        )->middleware('permission:create_reservation');
+    Route::get(
+        '/reservation/create/{id}',
+        [ReservationController::class, 'create']
+    )->middleware('permission:create_reservation');
 
-        Route::post(
-            '/reservation',
-            [ReservationController::class, 'store']
-        )->middleware('permission:create_reservation');
+    Route::post(
+        '/reservation',
+        [ReservationController::class, 'store']
+    )->middleware('permission:create_reservation');
 
-        Route::post(
-            '/reservation/{id}/cancel',
-            [ReservationController::class, 'cancel']
-        )->middleware('auth');
+    Route::post(
+        '/reservation/{id}/cancel',
+        [ReservationController::class, 'cancel']
+    )
+    ->middleware('auth')
+    ->name('reservation.cancel');
 
-        Route::delete(
-            '/reservation/{id}',
-            [ReservationController::class, 'destroy']
-        )->middleware('auth');
+   Route::delete(
+    '/reservation/{id}',
+    [ReservationController::class, 'destroy'])
+    ->middleware('auth')
+    ->name('reservation.destroy');
 
+    Route::get(
+        '/reservation/history',
+        [ReservationController::class, 'history']
+    )
+    ->middleware('auth')
+    ->name('reservation.history');
+
+    Route::get(
+        '/reservation/{reservation}/detail',
+        [ReservationController::class, 'detail']
+    )->name('reservation.detail');
+    
     // ================= REVIEW =================
 
 Route::post(
@@ -157,6 +202,129 @@ Route::get('/service/{id}', function ($id) {
 
 /*
 |--------------------------------------------------------------------------
+| PAYMENT
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware(['auth'])->group(function () {
+
+    /*
+    |--------------------------------------------------------------------------
+    | HALAMAN PEMBAYARAN
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get(
+        '/reservation/{reservation}/payment',
+        [PaymentController::class, 'create']
+    )->name('payment.create');
+
+    /*
+    |--------------------------------------------------------------------------
+    | SIMPAN PEMBAYARAN
+    |--------------------------------------------------------------------------
+    */
+
+    Route::post(
+        '/payment',
+        [PaymentController::class, 'store']
+    )->name('payment.store');
+
+    /*
+    |--------------------------------------------------------------------------
+    | DETAIL PEMBAYARAN
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get(
+        '/payment/{reservation}/detail',
+        [PaymentController::class, 'detail']
+    )->name('payment.detail');
+
+    /*
+    |--------------------------------------------------------------------------
+    | MIDTRANS
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get(
+        '/payment/{payment}/midtrans',
+        [PaymentController::class, 'midtrans']
+    )->name('payment.midtrans');
+
+    /*
+    |--------------------------------------------------------------------------
+    | PEMBAYARAN BERHASIL
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get(
+        '/payment/{reservation}/success',
+        [PaymentController::class, 'success']
+    )->name('payment.success');
+
+    /*
+    |--------------------------------------------------------------------------
+    | PEMBAYARAN GAGAL
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get(
+        '/payment/{reservation}/failed',
+        [PaymentController::class, 'failed']
+    )->name('payment.failed');
+
+});
+
+  Route::post(
+    '/payment/callback',
+    [PaymentController::class, 'callback']
+)->name('payment.callback');
+
+Route::get(
+    '/payment/{payment}/simulate-success',
+    [PaymentController::class, 'simulateSuccess']
+)->name('payment.simulate-success');
+
+
+/*
+|--------------------------------------------------------------------------
+| COD
+|--------------------------------------------------------------------------
+*/
+
+Route::get(
+    '/payment/{reservation}/cod',
+    [CodController::class, 'create']
+)->name('payment.cod.create');
+
+Route::post(
+    '/payment/cod',
+    [CodController::class, 'store']
+)->name('payment.cod.store');
+
+Route::post(
+    '/payment/{payment}/pelunasan',
+    [CodController::class, 'pelunasan']
+)->name('payment.cod.pelunasan');
+
+Route::get(
+    '/payment/{reservation}/cod/success',
+    [CodController::class, 'success']
+)->name('payment.cod.success');
+
+Route::get(
+    '/payment/{reservation}/cod/failed',
+    [CodController::class, 'failed']
+)->name('payment.cod.failed');
+
+Route::get(
+    '/payment/{payment}/cod/simulate-success',
+    [CodController::class, 'simulateSuccess']
+)->name('payment.cod.simulate-success');
+
+/*
+|--------------------------------------------------------------------------
 | ADMIN AREA
 |--------------------------------------------------------------------------
 */
@@ -172,22 +340,34 @@ Route::middleware([
         [DashboardController::class, 'index']
     );
 
-    // ================= RESERVATION =================
+  // ================= RESERVATION =================
 
-    Route::get(
-        '/admin/reservation',
-        [AdminReservationController::class, 'index']
-    )->middleware('permission:view_reservation');
+Route::get(
+    '/admin/reservation',
+    [AdminReservationController::class, 'index']
+)
+->middleware('permission:view_reservation')
+->name('admin.reservation.index');
 
-    Route::get(
-        '/admin/reservation/{id}/{status}',
-        [AdminReservationController::class, 'updateStatus']
-    )->middleware('permission:update_reservation');
+Route::get(
+    '/admin/reservation/{id}/{status}',
+    [AdminReservationController::class, 'updateStatus']
+)
+->middleware('permission:update_reservation')
+->name('admin.reservation.update-status');
 
-    Route::delete(
-        '/admin/reservation/{id}',
-        [AdminReservationController::class, 'destroy']
-    )->middleware('permission:delete_reservation');
+Route::delete(
+    '/admin/reservation/{id}',
+    [AdminReservationController::class, 'destroy']
+)
+->middleware('permission:delete_reservation')
+->name('admin.reservation.destroy');
+
+Route::get(
+    '/admin/reservation/{id}',
+    [AdminReservationController::class, 'show']
+)
+->name('admin.reservation.show');
 
     // ================= CATEGORY =================
 
