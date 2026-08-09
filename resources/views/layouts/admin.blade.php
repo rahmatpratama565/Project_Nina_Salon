@@ -306,97 +306,107 @@
 
             </a>
 
-            @if(Auth::user()->hasPermission('view_reservation'))
-
-            <a href="/admin/reservation" class="menu-item
-                {{ request()->is('admin/reservation*') ? 'active-menu' : '' }}">
+            @if(
+            Auth::user()->hasPermission('view_reservation') ||
+            Auth::user()->hasPermission('create_reservation') ||
+            Auth::user()->hasPermission('update_reservation') ||
+            Auth::user()->hasPermission('delete_reservation')
+            )
+            <a href="/admin/reservation"
+                class="menu-item {{ request()->is('admin/reservation*') ? 'active-menu' : '' }}">
 
                 <i class="bi bi-calendar-check-fill text-lg"></i>
-
                 <span>Reservasi</span>
 
             </a>
-
             @endif
 
-            @if(Auth::user()->hasPermission('manage_service'))
 
-            <a href="/admin/service" class="menu-item
-                {{ request()->is('admin/service*') ? 'active-menu' : '' }}">
+            {{-- ========================= --}}
+            {{-- SERVICE --}}
+            {{-- ========================= --}}
+            @if(
+            Auth::user()->hasPermission('view_service') ||
+            Auth::user()->hasPermission('create_service') ||
+            Auth::user()->hasPermission('update_service') ||
+            Auth::user()->hasPermission('delete_service')
+            )
+            <a href="/admin/service" class="menu-item {{ request()->is('admin/service*') ? 'active-menu' : '' }}">
 
                 <i class="bi bi-stars text-lg"></i>
-
                 <span>Service</span>
 
             </a>
-
             @endif
 
-            @if(Auth::user()->hasPermission('manage_category'))
-
-            <a href="/admin/category" class="menu-item
-                {{ request()->is('admin/category*') ? 'active-menu' : '' }}">
+            @if(
+            Auth::user()->hasPermission('view_category') ||
+            Auth::user()->hasPermission('create_category') ||
+            Auth::user()->hasPermission('update_category') ||
+            Auth::user()->hasPermission('delete_category')
+            )
+            <a href="/admin/category" class="menu-item {{ request()->is('admin/category*') ? 'active-menu' : '' }}">
 
                 <i class="bi bi-folder-fill text-lg"></i>
-
                 <span>Category</span>
 
             </a>
-
             @endif
 
             <div class="border-t border-white/10 my-5"></div>
 
-            @if(Auth::user()->hasPermission('manage_user'))
-
-            <a href="/admin/user" class="menu-item
-                {{ request()->is('admin/user*') ? 'active-menu' : '' }}">
+            @if(
+            Auth::user()->hasPermission('view_user') ||
+            Auth::user()->hasPermission('create_user') ||
+            Auth::user()->hasPermission('update_user') ||
+            Auth::user()->hasPermission('delete_user')
+            )
+            <a href="/admin/user" class="menu-item {{ request()->is('admin/user*') ? 'active-menu' : '' }}">
 
                 <i class="bi bi-people-fill text-lg"></i>
-
                 <span>User</span>
 
             </a>
-
             @endif
 
-            @if(Auth::user()->hasPermission('manage_role'))
-
-            <a href="/admin/role" class="menu-item
-                {{ request()->is('admin/role*') ? 'active-menu' : '' }}">
+            @if(
+            Auth::user()->hasPermission('view_role') ||
+            Auth::user()->hasPermission('create_role') ||
+            Auth::user()->hasPermission('update_role') ||
+            Auth::user()->hasPermission('delete_role')
+            )
+            <a href="/admin/role" class="menu-item {{ request()->is('admin/role*') ? 'active-menu' : '' }}">
 
                 <i class="bi bi-shield-lock-fill text-lg"></i>
-
                 <span>Role</span>
 
             </a>
-
             @endif
 
-            @if(Auth::user()->hasPermission('manage_permission'))
-
-            <a href="/admin/permission" class="menu-item
-                {{ request()->is('admin/permission*') ? 'active-menu' : '' }}">
+            @if(
+            Auth::user()->hasPermission('view_permission') ||
+            Auth::user()->hasPermission('create_permission') ||
+            Auth::user()->hasPermission('update_permission') ||
+            Auth::user()->hasPermission('delete_permission')
+            )
+            <a href="/admin/permission" class="menu-item {{ request()->is('admin/permission*') ? 'active-menu' : '' }}">
 
                 <i class="bi bi-key-fill text-lg"></i>
-
                 <span>Permission</span>
 
             </a>
-
             @endif
 
-            @if(Auth::user()->hasPermission('view_report'))
-
-            <a href="/admin/report" class="menu-item
-                {{ request()->is('admin/report*') ? 'active-menu' : '' }}">
+            @if(
+            Auth::user()->hasPermission('view_report') ||
+            Auth::user()->hasPermission('export_report')
+            )
+            <a href="/admin/report" class="menu-item {{ request()->is('admin/report*') ? 'active-menu' : '' }}">
 
                 <i class="bi bi-bar-chart-fill text-lg"></i>
-
                 <span>Laporan</span>
 
             </a>
-
             @endif
 
             <div class="border-t border-white/10 my-5"></div>

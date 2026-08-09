@@ -16,9 +16,14 @@ class Role extends Model
         return $this->hasMany(User::class);
     }
 
-    // 🔥 TAMBAHKAN NAMA TABEL PIVOT
-    public function permissions()
-    {
-        return $this->belongsToMany(Permission::class, 'role_permission');
-    }
+   public function permissions()
+{
+    return $this->belongsToMany(
+        Permission::class,
+        'role_permission',
+        'role_id',
+        'permission_id'
+    );
+}
+
 }

@@ -23,13 +23,13 @@ class RoleController extends Controller
     // =====================
     public function create()
     {
-        $permissions = Permission::all(); // ✅ WAJIB
+        $permissions = Permission::all(); 
 
         return view('admin.role.create', compact('permissions'));
     }
 
     // =====================
-    // STORE + SIMPAN PERMISSION (FIX 🔥)
+    // STORE + SIMPAN PERMISSION
     // =====================
     public function store(Request $request)
     {
@@ -63,18 +63,20 @@ class RoleController extends Controller
     // UPDATE
     // =====================
     public function update(Request $request, $id)
-    {
-        $role = Role::findOrFail($id);
+{
+    $role = Role::findOrFail($id);
 
-        $role->update([
-            'name' => $request->name
-        ]);
+    $role->update([
+        'name' => $request->name
+    ]);
 
-        // 🔥 update permission
-        $role->permissions()->sync($request->permissions ?? []);
+    $permissions = array_unique($request->permissions ?? []);
 
-        return redirect('/admin/role')->with('success', 'Role & permission berhasil diupdate');
-    }
+    $role->permissions()->sync($permissions);
+
+    return redirect('/admin/role')
+        ->with('success','Role berhasil diupdate');
+}
 
     // =====================
     // DELETE

@@ -1022,6 +1022,100 @@
             font-size: 1rem;
         }
     }
+
+    /* ================= MAINTENANCE OVERLAY ================= */
+
+    #maintenance-overlay {
+
+        position: fixed;
+
+        inset: 0;
+
+        width: 100vw;
+
+        height: 100vh;
+
+        background: rgba(15, 23, 42, 0.88);
+
+        backdrop-filter: blur(10px);
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: center;
+
+        z-index: 999999;
+
+    }
+
+    .maintenance-card {
+
+        background: white;
+
+        padding: 48px 40px;
+
+        border-radius: 24px;
+
+        max-width: 520px;
+
+        width: 90%;
+
+        text-align: center;
+
+        box-shadow: 0 25px 60px rgba(0, 0, 0, .25);
+
+    }
+
+    .maintenance-icon {
+
+        width: 90px;
+
+        height: 90px;
+
+        margin: 0 auto 20px;
+
+        border-radius: 50%;
+
+        background: #FEF3C7;
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: center;
+
+        font-size: 42px;
+
+        color: #D97706;
+
+    }
+
+    .maintenance-card h2 {
+
+        font-weight: 700;
+
+        margin-bottom: 12px;
+
+        color: #111827;
+
+    }
+
+    .maintenance-card p {
+
+        color: #4B5563;
+
+        margin-bottom: 8px;
+
+        line-height: 1.6;
+
+    }
+
+    .maintenance-card small {
+
+        color: #9CA3AF;
+
+    }
     </style>
 
     @stack('styles')
@@ -1029,6 +1123,36 @@
 </head>
 
 <body>
+
+
+    @if(
+    $appSetting &&
+    $appSetting->server_down &&
+    !request()->is('login') &&
+    (!auth()->check() || auth()->user()->role->name !== 'admin')
+    )
+
+    <div id="maintenance-overlay">
+
+        <div class="maintenance-card">
+
+            <div class="maintenance-icon">
+
+                <i class="bi bi-exclamation-triangle-fill"></i>
+
+            </div>
+
+            <h2>Server Sedang Tahap Perbaikan</h2>
+
+            <p>{{ $appSetting->maintenance_message }}</p>
+
+            <small>Silakan coba kembali beberapa saat lagi.</small>
+
+        </div>
+
+    </div>
+
+    @endif
 
     <!-- LOADER -->
 

@@ -78,7 +78,8 @@
                     Beranda
                 </a>
 
-                <a href="{{ route('reservation.history') }}" class="btn btn-primary rounded-pill px-4 py-2 fw-semibold">
+                <a href="{{ route('reservation.history') }}"
+                    class="btn btn-outline-primary rounded-pill px-4 py-2 fw-semibold">
                     <i class="bi bi-clock-history me-2"></i>
                     Riwayat Reservasi
                 </a>
@@ -519,7 +520,16 @@
 
                                 <div class="d-flex gap-2">
 
-                                    {{-- CANCEL --}}
+                                    {{-- BATAL --}}
+                                    @if(
+                                    !$r->latestPayment ||
+                                    !in_array($r->latestPayment->payment_status, [
+                                    'paid',
+                                    'dp_paid',
+                                    'rejected'
+                                    ])
+                                    )
+
                                     <form action="{{ route('reservation.cancel',$r->id) }}" method="POST"
                                         class="flex-fill">
 
@@ -528,14 +538,20 @@
                                         <button type="submit" class="btn btn-danger rounded-pill w-100"
                                             onclick="return confirm('Yakin ingin membatalkan reservasi ini?')">
 
-                                            <i class="bi bi-x-circle"></i>
+                                            Batal
 
                                         </button>
 
                                     </form>
 
-                                    {{-- DELETE --}}
-                                    @if($r->status == 'pending')
+                                    @endif
+
+                                    {{-- HAPUS --}}
+                                    @if(
+                                    $r->status == 'pending' &&
+                                    $r->latestPayment &&
+                                    $r->latestPayment->payment_status == 'rejected'
+                                    )
 
                                     <form action="{{ route('reservation.destroy',$r->id) }}" method="POST"
                                         class="flex-fill">

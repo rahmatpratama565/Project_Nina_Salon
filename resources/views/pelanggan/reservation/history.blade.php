@@ -99,7 +99,7 @@
 
                     </p>
 
-                    <a href="{{ route('services.index') }}" class="btn btn-blue rounded-pill px-4 py-3">
+                    <a href="/" class="btn btn-blue rounded-pill px-4 py-3">
 
                         <i class="bi bi-plus-circle me-2"></i>
 

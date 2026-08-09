@@ -263,6 +263,11 @@ Route::middleware(['auth'])->group(function () {
         [PaymentController::class, 'success']
     )->name('payment.success');
 
+    Route::get(
+    '/payment/{reservation}/pelunasan',
+    [PaymentController::class,'pelunasan']
+)->name('payment.pelunasan');
+
     /*
     |--------------------------------------------------------------------------
     | PEMBAYARAN GAGAL
@@ -323,6 +328,8 @@ Route::get(
     [CodController::class, 'simulateSuccess']
 )->name('payment.cod.simulate-success');
 
+
+
 /*
 |--------------------------------------------------------------------------
 | ADMIN AREA
@@ -340,6 +347,14 @@ Route::middleware([
         [DashboardController::class, 'index']
     );
 
+    // ================= MAINTENANCE =================
+
+    Route::post(
+        '/admin/maintenance/toggle',
+        [DashboardController::class, 'toggleMaintenance']
+    )
+    ->name('admin.maintenance.toggle');
+
   // ================= RESERVATION =================
 
 Route::get(
@@ -348,6 +363,13 @@ Route::get(
 )
 ->middleware('permission:view_reservation')
 ->name('admin.reservation.index');
+
+Route::get(
+    '/admin/reservation/{id}',
+    [AdminReservationController::class, 'show']
+)
+->middleware('permission:view_reservation')
+->name('admin.reservation.show');
 
 Route::get(
     '/admin/reservation/{id}/{status}',
@@ -363,60 +385,276 @@ Route::delete(
 ->middleware('permission:delete_reservation')
 ->name('admin.reservation.destroy');
 
-Route::get(
-    '/admin/reservation/{id}',
-    [AdminReservationController::class, 'show']
-)
-->name('admin.reservation.show');
-
     // ================= CATEGORY =================
 
-    Route::resource(
-        '/admin/category',
-        CategoryController::class
-    )->middleware('permission:manage_category');
+Route::get(
+    '/admin/category',
+    [CategoryController::class,'index']
+)
+->middleware('permission:view_category')
+->name('category.index');
 
-    // ================= SERVICE =================
+Route::get(
+    '/admin/category/create',
+    [CategoryController::class,'create']
+)
+->middleware('permission:create_category')
+->name('category.create');
 
-    Route::resource(
-        '/admin/service',
-        ServiceController::class
-    )->middleware('permission:manage_service');
+Route::post(
+    '/admin/category',
+    [CategoryController::class,'store']
+)
+->middleware('permission:create_category')
+->name('category.store');
 
-    // ================= ROLE =================
+Route::get(
+    '/admin/category/{category}',
+    [CategoryController::class,'show']
+)
+->middleware('permission:view_category')
+->name('category.show');
 
-    Route::resource(
-        '/admin/role',
-        RoleController::class
-    )->middleware('permission:manage_role');
+Route::get(
+    '/admin/category/{category}/edit',
+    [CategoryController::class,'edit']
+)
+->middleware('permission:update_category')
+->name('category.edit');
 
-    // ================= PERMISSION =================
+Route::put(
+    '/admin/category/{category}',
+    [CategoryController::class,'update']
+)
+->middleware('permission:update_category')
+->name('category.update');
 
-    Route::resource(
-        '/admin/permission',
-        PermissionController::class
-    )->middleware('permission:manage_permission');
+Route::delete(
+    '/admin/category/{category}',
+    [CategoryController::class,'destroy']
+)
+->middleware('permission:delete_category')
+->name('category.destroy');
+
+   // ================= SERVICE =================
+
+Route::get(
+    '/admin/service',
+    [ServiceController::class,'index']
+)
+->middleware('permission:view_service')
+->name('service.index');
+
+Route::get(
+    '/admin/service/create',
+    [ServiceController::class,'create']
+)
+->middleware('permission:create_service')
+->name('service.create');
+
+Route::post(
+    '/admin/service',
+    [ServiceController::class,'store']
+)
+->middleware('permission:create_service')
+->name('service.store');
+
+Route::get(
+    '/admin/service/{service}',
+    [ServiceController::class,'show']
+)
+->middleware('permission:view_service')
+->name('service.show');
+
+Route::get(
+    '/admin/service/{service}/edit',
+    [ServiceController::class, 'edit']
+)
+->middleware('permission:update_service')
+->name('service.edit');
+
+Route::put(
+    '/admin/service/{service}',
+    [ServiceController::class,'update']
+)
+->middleware('permission:update_service')
+->name('service.update');
+
+Route::delete(
+    '/admin/service/{service}',
+    [ServiceController::class,'destroy']
+)
+->middleware('permission:delete_service')
+->name('service.destroy');
+
+   // ================= ROLE =================
+
+Route::get(
+    '/admin/role',
+    [RoleController::class,'index']
+)
+->middleware('permission:view_role')
+->name('role.index');
+
+Route::get(
+    '/admin/role/create',
+    [RoleController::class,'create']
+)
+->middleware('permission:create_role')
+->name('role.create');
+
+Route::post(
+    '/admin/role',
+    [RoleController::class,'store']
+)
+->middleware('permission:create_role')
+->name('role.store');
+
+Route::get(
+    '/admin/role/{role}',
+    [RoleController::class,'show']
+)
+->middleware('permission:view_role')
+->name('role.show');
+
+Route::get(
+    '/admin/role/{role}/edit',
+    [RoleController::class,'edit']
+)
+->middleware('permission:update_role')
+->name('role.edit');
+
+Route::put(
+    '/admin/role/{role}',
+    [RoleController::class,'update']
+)
+->middleware('permission:update_role')
+->name('role.update');
+
+Route::delete(
+    '/admin/role/{role}',
+    [RoleController::class,'destroy']
+)
+->middleware('permission:delete_role')
+->name('role.destroy');
+
+   // ================= PERMISSION =================
+
+Route::get(
+    '/admin/permission',
+    [PermissionController::class,'index']
+)
+->middleware('permission:view_permission')
+->name('permission.index');
+
+Route::get(
+    '/admin/permission/create',
+    [PermissionController::class,'create']
+)
+->middleware('permission:create_permission')
+->name('permission.create');
+
+Route::post(
+    '/admin/permission',
+    [PermissionController::class,'store']
+)
+->middleware('permission:create_permission')
+->name('permission.store');
+
+Route::get(
+    '/admin/permission/{permission}',
+    [PermissionController::class,'show']
+)
+->middleware('permission:view_permission')
+->name('permission.show');
+
+Route::get(
+    '/admin/permission/{permission}/edit',
+    [PermissionController::class,'edit']
+)
+->middleware('permission:update_permission')
+->name('permission.edit');
+
+Route::put(
+    '/admin/permission/{permission}',
+    [PermissionController::class,'update']
+)
+->middleware('permission:update_permission')
+->name('permission.update');
+
+Route::delete(
+    '/admin/permission/{permission}',
+    [PermissionController::class,'destroy']
+)
+->middleware('permission:delete_permission')
+->name('permission.destroy');
 
     // ================= USER =================
 
-    Route::resource(
-        '/admin/user',
-        UserController::class
-    )->middleware('permission:manage_user');
+Route::get(
+    '/admin/user',
+    [UserController::class,'index']
+)
+->middleware('permission:view_user')
+->name('user.index');
 
-    // ================= REPORT =================
+Route::get(
+    '/admin/user/create',
+    [UserController::class,'create']
+)
+->middleware('permission:create_user')
+->name('user.create');
 
-    Route::get(
-        '/admin/report',
-        [ReportController::class, 'index']
-    )->middleware('permission:view_report');
+Route::post(
+    '/admin/user',
+    [UserController::class,'store']
+)
+->middleware('permission:create_user')
+->name('user.store');
 
-    Route::get(
-        '/admin/report/pdf',
-        [ReportController::class, 'pdf']
-    )->middleware('permission:view_report');
+Route::get(
+    '/admin/user/{user}',
+    [UserController::class,'show']
+)
+->middleware('permission:view_user')
+->name('user.show');
 
-});
+Route::get(
+    '/admin/user/{user}/edit',
+    [UserController::class,'edit']
+)
+->middleware('permission:update_user')
+->name('user.edit');
+
+Route::put(
+    '/admin/user/{user}',
+    [UserController::class,'update']
+)
+->middleware('permission:update_user')
+->name('user.update');
+
+Route::delete(
+    '/admin/user/{user}',
+    [UserController::class,'destroy']
+)
+->middleware('permission:delete_user')
+->name('user.destroy');
+
+   // ================= REPORT =================
+
+Route::get(
+    '/admin/report',
+    [ReportController::class,'index']
+)
+->middleware('permission:view_report')
+->name('admin.report.index');
+
+Route::get(
+    '/admin/report/pdf',
+    [ReportController::class,'pdf']
+)
+->middleware('permission:export_report')
+->name('admin.report.pdf');
 
 /*
 |--------------------------------------------------------------------------
@@ -469,4 +707,6 @@ Route::middleware(['auth'])->group(function () {
         [OwnerCategoryController::class, 'index']
     )->middleware('permission:view_category');
 
+
+    });
 });

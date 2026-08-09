@@ -55,12 +55,12 @@ public function hasPermission($permission)
         return false;
     }
 
-    // ================= ADMIN FULL ACCESS =================
+    // // ================= ADMIN FULL ACCESS =================
 
-    if ($this->role->name == 'admin')
-    {
-        return true;
-    }
+    // if ($this->role->name == 'admin')
+    // {
+    //     return true;
+    // }
 
     // ================= CEK PERMISSION =================
 
@@ -71,4 +71,16 @@ public function hasPermission($permission)
             $permission
         );
 }
+
+public function hasAnyPermission(array $permissions): bool
+{
+    foreach ($permissions as $permission) {
+        if ($this->hasPermission($permission)) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
 }

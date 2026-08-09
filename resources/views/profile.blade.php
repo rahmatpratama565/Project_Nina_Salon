@@ -207,7 +207,7 @@
 
                 <!-- BUTTON -->
 
-                <a href="https://maps.app.goo.gl/BDayfnNZtFuUCK7u6"" target=" _blank" class="btn-premium-profile">
+                <a href="https://maps.app.goo.gl/BDayfnNZtFuUCK7u6" target=" _blank" class="btn-premium-profile">
 
                     <i class="bi bi-geo-alt-fill me-2"></i>
                     Buka Google Maps

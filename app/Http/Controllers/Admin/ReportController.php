@@ -17,7 +17,8 @@ class ReportController extends Controller
 
         $query = Reservation::with([
             'service',
-            'user'
+            'user',
+            'payments'
         ]);
 
         // ================= FILTER TANGGAL =================
@@ -51,12 +52,31 @@ class ReportController extends Controller
 
         // ================= TOTAL APPROVED ONLY =================
 
-        $total = $reservations
-            ->where('status', 'approved')
-            ->sum(function ($r) {
+       $total = 0;
 
-                return $r->service->price;
-            });
+foreach ($reservations as $reservation) {
+
+    $payment = $reservation->payments
+        ->sortByDesc('created_at')
+        ->first();
+
+    if (!$payment) {
+        continue;
+    }
+
+    switch ($payment->payment_status) {
+
+        case 'dp_paid':
+
+            $total += $payment->dp_amount;
+            break;
+
+        case 'paid':
+
+            $total += $payment->total_amount;
+            break;
+    }
+}
 
         // ================= RETURN VIEW =================
 

@@ -137,15 +137,15 @@ public function create($reservation)
         // HANYA RESERVASI PENDING YANG BOLEH MELAKUKAN PEMBAYARAN
         // ==========================================================
 
-        if ($reservation->status !== 'pending') {
+       if (!in_array($reservation->status, ['pending', 'approved'])) {
 
-            DB::rollBack();
+    DB::rollBack();
 
-            return back()->with(
-                'error',
-                'Reservasi sudah tidak dapat diproses untuk pembayaran.'
-            );
-        }
+    return back()->with(
+        'error',
+        'Reservasi sudah tidak dapat diproses untuk pembayaran.'
+    );
+}
 
         // ==========================================================
         // AMBIL PEMBAYARAN TERAKHIR
@@ -252,7 +252,7 @@ public function create($reservation)
 
                     'reservation_id'   => $reservation->id,
 
-                    'payment_method'   => $request->payment_method,
+                    'payment_method' => $payment->payment_method,
 
                     'payment_type'     => 'full',
 
@@ -275,9 +275,9 @@ public function create($reservation)
 if ($payment->payment_method === 'midtrans') {
 
     return redirect()->route(
-        'payment.midtrans',
-        $payment->id
-    );
+    'payment.midtrans',
+    $newPayment->id
+);
 
 }
 
@@ -285,10 +285,6 @@ if ($payment->payment_method === 'midtrans') {
 |--------------------------------------------------------------------------
 | COD
 |--------------------------------------------------------------------------
-|
-| Customer memilih COD.
-| Pembayaran langsung masuk antrean verifikasi Admin.
-|
 */
 
 $payment->update([
@@ -468,9 +464,96 @@ return redirect()
             );
 
     }
+} 
+
+public function pelunasan($reservation)
+{
+    // ==========================================================
+    // AMBIL DATA RESERVASI
+    // ==========================================================
+    $reservation = Reservation::with([
+        'service',
+        'payments'
+    ])->findOrFail($reservation);
+
+    // ==========================================================
+    // VALIDASI PEMILIK
+    // ==========================================================
+    abort_if(
+        $reservation->user_id !== Auth::id(),
+        403
+    );
+
+    // ==========================================================
+    // AMBIL PEMBAYARAN DP
+    // ==========================================================
+    $payment = $reservation->payments()
+        ->latest()
+        ->first();
+
+    if (!$payment) {
+        return redirect()
+            ->route('payment.create', $reservation->id)
+            ->with('error', 'Data pembayaran tidak ditemukan.');
+    }
+
+    // ==========================================================
+    // HARUS DP YANG SUDAH DISETUJUI
+    // ==========================================================
+    if (
+        $payment->payment_type !== 'dp' ||
+        $payment->payment_status !== 'dp_paid'
+    ) {
+        return redirect()
+            ->route('payment.detail', $reservation->id)
+            ->with('error', 'Pelunasan belum dapat dilakukan.');
+    }
+
+    // ==========================================================
+    // HARUS MIDTRANS
+    // ==========================================================
+    if ($payment->payment_method !== 'midtrans') {
+        return redirect()
+            ->route('payment.detail', $reservation->id)
+            ->with('error', 'Pelunasan hanya tersedia untuk pembayaran Midtrans.');
+    }
+
+    // ==========================================================
+    // CEK APAKAH SUDAH ADA PAYMENT PELUNASAN
+    // ==========================================================
+    $pelunasan = $reservation->payments()
+        ->where('payment_type', 'full')
+        ->latest()
+        ->first();
+
+    // ==========================================================
+    // JIKA BELUM ADA MAKA BUAT
+    // ==========================================================
+    if (!$pelunasan) {
+
+        $pelunasan = Payment::create([
+            'reservation_id'   => $reservation->id,
+            'payment_method'   => $payment->payment_method,
+            'payment_type'     => 'full',
+            'total_amount'     => $payment->remaining_amount,
+            'dp_amount'        => $payment->remaining_amount,
+            'remaining_amount' => 0,
+            'payment_status'   => 'pending',
+            'transaction_code' => null,
+            'snap_token'       => null,
+            'paid_at'          => null,
+        ]);
+    }
+
+    // ==========================================================
+    // LANGSUNG KE MIDTRANS
+    // ==========================================================
+    return redirect()->route(
+        'payment.midtrans',
+        $pelunasan->id
+    );
 }
 
-      
     /*
     |--------------------------------------------------------------------------
     | DETAIL PEMBAYARAN
@@ -753,13 +836,6 @@ public function callback(Request $request)
             /*
             ===========================================================
             Status reservasi tetap pending.
-
-            Admin akan melakukan verifikasi pembayaran.
-
-            Setelah Admin menyetujui:
-                DP   -> dp_paid
-                FULL -> paid
-
             ==========================================================
             */
 

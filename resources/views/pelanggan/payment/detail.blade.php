@@ -801,10 +801,8 @@
 
                         @if($payment->payment_method == 'midtrans')
 
-                        <a href="{{ route('payment.create', [
-                'reservation' => $reservation->id,
-                'payment_phase' => 'full'
-            ]) }}" class="btn btn-success rounded-pill py-3 fw-semibold">
+                        <a href="{{ route('payment.pelunasan', $reservation->id) }}"
+                            class="btn btn-success rounded-pill py-3 fw-semibold">
 
                             <i class="bi bi-credit-card-fill me-2"></i>
 
@@ -815,9 +813,9 @@
                         @elseif($payment->payment_method == 'cod')
 
                         <a href="{{ route('payment.cod.create', [
-                'reservation' => $reservation->id,
-                'payment_type' => 'full'
-            ]) }}" class="btn btn-success rounded-pill py-3 fw-semibold">
+                            'reservation' => $reservation->id,
+                            'payment_type' => 'full'
+                        ]) }}" class="btn btn-success rounded-pill py-3 fw-semibold">
 
                             <i class="bi bi-cash-coin me-2"></i>
 
@@ -848,7 +846,7 @@
                         {{-- DITOLAK ADMIN --}}
                         {{-- ========================================= --}}
 
-                        @if($payment->payment_status == 'rejected')
+                        <!-- @if($payment->payment_status == 'rejected')
 
                         <a href="{{ route('payment.create',$reservation->id) }}"
                             class="btn btn-danger rounded-pill py-3 fw-semibold">
@@ -859,7 +857,7 @@
 
                         </a>
 
-                        @endif
+                        @endif -->
 
                         {{-- ========================================= --}}
                         {{-- DIBATALKAN / EXPIRED --}}
@@ -884,7 +882,7 @@
                         {{-- BATALKAN RESERVASI --}}
                         {{-- ========================================= --}}
 
-                        @if(in_array($reservation->status, ['pending','approved']))
+                        @if(in_array($reservation->status, ['pending']))
 
                         <form action="{{ route('reservation.cancel',$reservation->id) }}" method="POST">
 

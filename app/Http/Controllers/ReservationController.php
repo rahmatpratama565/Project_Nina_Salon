@@ -28,41 +28,44 @@ class ReservationController extends Controller
     // SIMPAN BOOKING
     // =====================
 
-    public function store(Request $request)
-    {
-        // ================= VALIDASI =================
+   public function store(Request $request)
+{
+    // ================= VALIDASI =================
+    $request->validate([
+        'service_id'       => 'required|exists:services,id',
+        'reservation_date' => 'required|date|after_or_equal:today',
+        'reservation_time' => 'nullable',
+    ]);
 
-        $request->validate([
+    // ================= BATASI PEMESANAN DINI HARI =================
+    $now = Carbon::now();
 
-            'service_id' => 'required|exists:services,id',
+    // Jika sekarang masih jam 00:00 - 05:59
+    // dan pelanggan memilih tanggal hari ini
+    if (
+        $now->hour < 6 &&
+        Carbon::parse($request->reservation_date)->isToday()
+    ) {
+        return back()
+            ->withInput()
+            ->with('error', 'Silakan pesan di hari esok.');
+    }
 
-            'reservation_date' => 'required|date|after:today',
+    // ================= CEK TOTAL RESERVASI =================
+    // HANYA HITUNG PENDING & APPROVED
+    $totalReservation = Reservation::where(
+        'reservation_date',
+        $request->reservation_date
+    )
+    ->whereIn('status', ['pending', 'approved'])
+    ->count();
 
-            'reservation_time' => 'nullable',
-        ]);
-
-        // ================= CEK TOTAL RESERVASI =================
-        // HANYA HITUNG PENDING & APPROVED
-
-        $totalReservation = Reservation::where(
-            'reservation_date',
-            $request->reservation_date
-        )
-        ->whereIn(
-            'status',
-            ['pending', 'approved']
-        )
-        ->count();
-
-        // ================= MAX 10 RESERVASI =================
-
-        if ($totalReservation >= 10) {
-
-            return back()->with(
-                'error',
-                'Reservasi penuh, silakan pilih hari lain'
-            );
-        }
+    // ================= MAX 10 RESERVASI =================
+    if ($totalReservation >= 10) {
+        return back()
+            ->withInput()
+            ->with('error', 'Reservasi penuh, silakan pilih hari lain.');
+    }
 
        // ================= SIMPAN DATA =================
 

@@ -8,21 +8,80 @@
 
     <!-- HEADER -->
 
-    <div>
+    <div class="flex items-center justify-between flex-wrap gap-4">
 
-        <h2 class="text-xl md:text-2xl font-semibold text-gray-800">
+        <div>
 
-            Dashboard Admin
+            <h2 class="text-xl md:text-2xl font-semibold text-gray-800">
 
-        </h2>
+                Dashboard Admin
 
-        <p class="text-sm text-gray-500 mt-1">
+            </h2>
 
-            Ringkasan sistem dan analytics
+            <p class="text-sm text-gray-500 mt-1">
 
-        </p>
+                Ringkasan sistem dan analytics
+
+            </p>
+
+        </div>
+
+        <!-- TOGGLE MAINTENANCE -->
+
+        <form action="{{ route('admin.maintenance.toggle') }}" method="POST">
+
+            @csrf
+
+            <button type="submit" class="px-5 py-3 rounded-2xl font-semibold text-white transition
+            {{ $appSetting && $appSetting->server_down
+                ? 'bg-red-600 hover:bg-red-700'
+                : 'bg-green-600 hover:bg-green-700' }}">
+
+                @if($appSetting && $appSetting->server_down)
+
+                <i class="bi bi-power me-2"></i>
+
+                Matikan Maintenance
+
+                @else
+
+                <i class="bi bi-power me-2"></i>
+
+                Aktifkan Maintenance
+
+                @endif
+
+            </button>
+
+        </form>
 
     </div>
+
+    @if($appSetting && $appSetting->server_down)
+
+    <div class="mt-4 bg-red-50 border border-red-200 text-red-700 rounded-2xl p-4">
+
+        <div class="flex items-start gap-3">
+
+            <i class="bi bi-exclamation-triangle-fill text-xl mt-0.5"></i>
+
+            <div>
+
+                <p class="font-semibold">Maintenance sedang aktif</p>
+
+                <p class="text-sm mt-1">
+
+                    {{ $appSetting->maintenance_message }}
+
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    @endif
 
     <!-- STATS -->
 
@@ -48,14 +107,13 @@
 
             <p class="text-sm text-gray-500">
 
-                Growth
+                Tolak
 
             </p>
 
-            <h3 class="text-2xl md:text-3xl font-bold mt-2 
-                {{ $growth >= 0 ? 'text-green-600' : 'text-red-500' }}">
+            <h3 class="text-2xl md:text-3xl font-bold mt-2 text-red-600">
 
-                {{ $growth }}%
+                {{ $rejected }}
 
             </h3>
 
@@ -65,7 +123,7 @@
 
             <p class="text-sm text-gray-500">
 
-                Approved
+                Terima
 
             </p>
 
@@ -81,7 +139,7 @@
 
             <p class="text-sm text-gray-500">
 
-                Pending
+                Menunggu
 
             </p>
 
@@ -121,21 +179,37 @@
 
     <!-- CHART -->
 
-    <div class="bg-white p-4 md:p-6 rounded-2xl shadow border">
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
 
-        <h3 class="font-semibold mb-4">
+        <!-- CHART -->
 
-            Analytics {{ $year }}
+        <div class="bg-white p-4 md:p-6 rounded-2xl shadow border">
 
-        </h3>
+            <h3 class="font-semibold mb-4">
 
-        <div class="overflow-x-auto">
+                Analytics {{ $year }}
 
-            <div class="min-w-[600px] h-[250px]">
+            </h3>
+
+            <div class="h-[350px]">
 
                 <canvas id="chart"></canvas>
 
             </div>
+
+        </div>
+
+        <!-- CALENDAR -->
+
+        <div class="bg-white p-4 md:p-6 rounded-2xl shadow border">
+
+            <h3 class="font-semibold mb-4">
+
+                Kalender Reservasi
+
+            </h3>
+
+            <div id="calendar"></div>
 
         </div>
 
@@ -263,6 +337,8 @@
 
 <!-- CHART -->
 
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.18/index.global.min.js"></script>
+
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <script>
@@ -353,6 +429,73 @@ new Chart(ctx, {
             }
         }
     }
+});
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+
+    const calendarEl = document.getElementById('calendar');
+
+    const calendar = new FullCalendar.Calendar(calendarEl, {
+
+        initialView: 'dayGridMonth',
+
+        locale: 'id',
+
+        height: 'auto',
+
+        contentHeight: 'auto',
+
+        expandRows: true,
+
+        fixedWeekCount: false,
+
+        dayMaxEvents: 2,
+
+        moreLinkClick: 'popover',
+
+        displayEventTime: true,
+
+        eventTimeFormat: {
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false
+        },
+
+        headerToolbar: {
+
+            left: 'prev,next',
+
+            center: 'title',
+
+            right: 'today'
+
+        },
+
+        buttonText: {
+
+            today: 'Hari Ini'
+
+        },
+
+        events: @json($calendarEvents),
+
+        eventDisplay: 'block',
+
+        eventClick: function(info) {
+
+            alert(
+                'Pelanggan : ' + info.event.title +
+                '\nTanggal : ' + info.event.start.toLocaleDateString('id-ID')
+            );
+
+        }
+
+    });
+
+    calendar.render();
+
 });
 </script>
 

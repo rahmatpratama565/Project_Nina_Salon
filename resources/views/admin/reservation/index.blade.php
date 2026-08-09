@@ -46,6 +46,51 @@
 
     @endif
 
+    <form method="GET" class="flex flex-wrap gap-2">
+
+        <select name="period" onchange="this.form.submit()"
+            class="border border-gray-200 rounded-2xl px-4 py-2 text-sm">
+
+            <option value="today" {{ $period == 'today' ? 'selected' : '' }}>
+
+                Hari Ini
+
+            </option>
+
+            <option value="this_week" {{ $period == 'this_week' ? 'selected' : '' }}>
+
+                Minggu Ini
+
+            </option>
+
+            <option value="this_month" {{ $period == 'this_month' ? 'selected' : '' }}>
+
+                Bulan Ini
+
+            </option>
+
+            <option value="next_month" {{ $period == 'next_month' ? 'selected' : '' }}>
+
+                Bulan Depan
+
+            </option>
+
+            <option value="next_year" {{ $period == 'next_year' ? 'selected' : '' }}>
+
+                Tahun Depan
+
+            </option>
+
+            <option value="all" {{ $period == 'all' ? 'selected' : '' }}>
+
+                Semua Reservasi
+
+            </option>
+
+        </select>
+
+    </form>
+
     <!-- ================= CARD ================= -->
 
     <div class="bg-white rounded-3xl
@@ -528,7 +573,7 @@
 
                     <div class="grid gap-3">
 
-                        @if($r->status == 'pending')
+                        <!-- @if($r->status == 'pending')
 
                         <a href="/admin/reservation/{{ $r->id }}/approved"
                             onclick="return confirm('Apakah Anda yakin ingin menyetujui reservasi ini?')" class="w-full py-3 rounded-2xl
@@ -538,9 +583,9 @@
 
                             ✅ Setujui
 
-                        </a>
+                        </a> -->
 
-                        <a href="/admin/reservation/{{ $r->id }}/rejected"
+                        <!-- <a href="/admin/reservation/{{ $r->id }}/rejected"
                             onclick="return confirm('Apakah Anda yakin ingin menolak reservasi ini?')" class="w-full py-3 rounded-2xl
                         bg-red-500 hover:bg-red-600
                         text-white text-center font-medium
@@ -548,10 +593,10 @@
 
                             ❌ Tolak
 
-                        </a>
+                        </a> -->
 
                         <a href="{{ route('admin.reservation.show', $r->id) }}"
-                            class="px-3 py-2 bg-blue-500 text-white rounded-lg">
+                            class="px-3 py-2 bg-blue-500 text-white rounded-lg text-center">
 
                             Detail
 
@@ -572,7 +617,7 @@
                             text-white font-medium
                             transition">
 
-                                🗑️ Hapus
+                                Hapus
 
                             </button>
 

@@ -6,28 +6,66 @@ use App\Http\Controllers\Controller;
 use App\Models\Reservation;
 use App\Models\Payment;
 use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
 
 class ReservationController extends Controller
 {
-    // =====================
-    // TAMPILKAN SEMUA RESERVASI
-    // =====================
+   public function index(Request $request)
+{
+    $period = $request->period ?? 'month';
 
-    public function index()
-    {
-        $reservations = Reservation::with([
-                'user',
-                'service',
-                'payments'
-            ])
-            ->latest()
-            ->get();
+    $query = Reservation::with(['user', 'service', 'payments']);
 
-        return view(
-            'admin.reservation.index',
-            compact('reservations')
-        );
+    switch ($period) {
+        case 'today':
+            $query->whereDate('reservation_date', today());
+            break;
+
+        case 'next_month':
+            $query->whereYear('reservation_date', now()->addMonth()->year)
+                  ->whereMonth('reservation_date', now()->addMonth()->month);
+            break;
+
+        case 'next_year':
+            $query->whereYear('reservation_date', now()->addYear()->year);
+            break;
+
+        case 'month':
+        default:
+            $query->whereYear('reservation_date', now()->year)
+                  ->whereMonth('reservation_date', now()->month);
+            break;
     }
+
+    // JANGAN filter approved dulu
+    $reservations = $query
+        ->orderBy('reservation_date')
+        ->orderBy('reservation_time')
+        ->get();
+
+    $todayCount = Reservation::whereDate('reservation_date', today())->count();
+
+    $thisMonthCount = Reservation::whereYear('reservation_date', now()->year)
+        ->whereMonth('reservation_date', now()->month)
+        ->count();
+
+    $nextMonthCount = Reservation::whereYear('reservation_date', now()->addMonth()->year)
+        ->whereMonth('reservation_date', now()->addMonth()->month)
+        ->count();
+
+    $nextYearCount = Reservation::whereYear('reservation_date', now()->addYear()->year)
+        ->count();
+
+    return view('admin.reservation.index', compact(
+        'reservations',
+        'period',
+        'todayCount',
+        'thisMonthCount',
+        'nextMonthCount',
+        'nextYearCount'
+    ));
+}
 
     // =====================
 // UPDATE STATUS RESERVASI
